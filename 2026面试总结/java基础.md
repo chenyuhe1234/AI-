@@ -1551,5 +1551,30 @@ CREATE TABLE local_message (
 
 ```
 
+#### ThreadLocal解决了什么问题 用在什么场景
+> 解决了什么问题
+```
+ThreadLocal 解决的是「多线程共享同一个对象时，如何让每个线程拥有自己的独立副本」的问题。 它把数据绑定到当前线程上，各线程读写互不影响，从而避免了共享变量的线程安全问题，也省去了加锁的开销。
+```
+> ThreadLocal底层
+```
+每个 Thread 对象内部有一个成员变量：
+    ThreadLocal.ThreadLocalMap threadLocals;
+
+ThreadLocalMap 的 key = ThreadLocal 对象（弱引用）
+                 value = 你 set 进去的值
+
+所以：ThreadA.get() 拿的是 ThreadA 的 map 里存的值
+     ThreadB.get() 拿的是 ThreadB 的 map 里存的值 → 天然隔离
+
+数据存在 Thread 里，不是存在 ThreadLocal 里。ThreadLocal 只是个「访问入口/钥匙」
+Thread ──→ ThreadLocalMap ──→ Entry(key=ThreadLocal弱引用, value=数据)
+   ↑
+每个线程各有一份，互不可见
+·
+```
+
+
+
 
 
