@@ -271,7 +271,23 @@ aof-use-rdb-preamble yes    # 开启混合持久化 (Redis 4.0+ 默认开启)
 ---
 
 #### 问题7: 什么是缓存穿透、缓存击穿、缓存雪崩？如何解决？
+```java
+【穿透】缓存和DB都没有，请求每次都穿透到DB
+  请求 → [缓存 miss] → [DB 查无此数据] → 返回空
+  请求 → [缓存 miss] → [DB 查无此数据] → 返回空   ← 恶意刷
+  请求 → [缓存 miss] → [DB 查无此数据] → 返回空
 
+【击穿】一个热点 key 过期瞬间，大量请求打穿
+  请求 ┐
+  请求 ├→ [热点key 刚过期] → 全部打到 DB（并发查同一条）
+  请求 ┘
+
+【雪崩】大量 key 同时过期
+  请求 → [key1 过期] ┐
+  请求 → [key2 过期] ├→ 全部打到 DB（大面积）
+  请求 → [key3 过期] ┘
+
+```
 > **什么是缓存穿透**
 
 ```java
@@ -285,10 +301,31 @@ aof-use-rdb-preamble yes    # 开启混合持久化 (Redis 4.0+ 默认开启)
       // 1.1 针对所有可能的请求参数进行hash计算 计算出一个int类型的值 将其存储到bitMap中 只有请求参数对应的hash值 在bitMap中存在 才允许请求 其他的都拦截 返回空
   // 2.缓存null对象 Map<key,null>
     // 2.1 当存储层不命中后 即时返回空对象 也将其缓存起来 同时设置一个过期时间 之后再访问
+```
+布隆过滤
+```
+请求 id
+  │
+  ▼
+[布隆过滤器] ── 判定不存在 ──→ 直接返回（拦截！）
+  │
+  ▼ 判定可能存在
+[缓存] → [DB]
+// 初始化：把所有合法 id 放入布隆过滤器
+BloomFilter<Long> bloomFilter = BloomFilter.create(
+    Funnels.longFunnel(), 1000000, 0.01);   // 100万数据，1% 误判率
+for (Long id : allValidIds) {
+    bloomFilter.put(id);
+}
 
-
+// 查询前先判断
+if (!bloomFilter.mightContain(id)) {
+    return null;   // 一定不存在，直接拦截
+}
 
 ```
+
+
 ---
 > **缓存击穿**
 
@@ -298,6 +335,32 @@ aof-use-rdb-preamble yes    # 开启混合持久化 (Redis 4.0+ 默认开启)
 
 // 解决方案(互斥锁)
  // 利用 SETNX 加锁，只让一个线程查库回写，其他线程重试。优点是数据一致性好，缺点是性能有损耗。适用于对数据一致性要求高的场景（如库存、账户）。
+ public User getUser(Long id) {
+    String key = "user:" + id;
+    User user = getFromCache(key);
+    if (user != null) return user;
+
+    // 缓存 miss → 抢锁
+    String lockKey = "lock:user:" + id;
+    if (tryLock(lockKey)) {              // 只有一个人拿到锁
+        try {
+            // 双重检查（防止等锁期间别人已经重建了缓存）
+            user = getFromCache(key);
+            if (user != null) return user;
+
+            user = userMapper.selectById(id);   // 只有它查 DB
+            redis.setex(key, 3600, JSON.toJSONString(user));
+            return user;
+        } finally {
+            unlock(lockKey);
+        }
+    } else {
+        // 没抢到锁 → 短暂 sleep 后重试读缓存
+        Thread.sleep(50);
+        return getUser(id);   // 递归重试
+    }
+}
+
 ```
 ---
 > **缓存雪崩**
