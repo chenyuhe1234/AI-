@@ -1845,6 +1845,35 @@ System.out.println("t 结束了");
                                  单例池缓存
 
 ```
+#### 单例Bean
+Spring怎么保证 单例Bean的
+Spring 用 synchronized + 单例池 Map + 双重检查 保证并发下也只创建一个实例
+```
+① 容器启动，为每个 Bean 生成 BeanDefinition（标记 singleton）
+        ↓
+② getBean("xxx") 时，先查单例池 singletonObjects
+        ↓
+③ 池里有 → 直接返回（不走创建流程）
+   池里没有 → 创建（加锁 + 双重检查），放入池
+
+```
+```
+// DefaultSingletonBeanRegistry.getSingleton()
+synchronized (this.singletonObjects) {          // ← 加锁
+    Object singleton = this.singletonObjects.get(beanName);
+    if (singleton == null) {                     // ← 双重检查
+        singleton = createBean(beanName);
+        this.singletonObjects.put(beanName, singleton);
+    }
+    return singleton;
+}
+
+```
+单例Bean也不是线程安全的
+```
+单例 = 所有线程共享同一个对象。如果这个对象有可变成员变量，多线程并发读写就会数据错乱。
+```
+
 
 
 
