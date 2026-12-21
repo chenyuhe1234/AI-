@@ -386,7 +386,13 @@ redisTemplate.set(key, value, expireTime, TimeUnit.SECONDS);
 ---
 
 #### 问题8:如何保证数据库 缓存 一致性问题
-
+```java
+策略	做法	问题
+① 先更缓存，再更 DB	先 set 缓存，再 update DB	缓存可能写入成功但 DB 失败 → 脏数据长期驻留
+② 先更 DB，再更缓存	先 update DB，再 set 缓存	并发下缓存可能被"旧值覆盖新值"
+③ 先删缓存，再更 DB	先 del 缓存，再 update DB	删完后、DB 更新前，别的请求把旧值重新加载进缓存
+④ 先更 DB，再删缓存 ⭐	先 update DB，再 del 缓存	业界主流，问题最小（见下文）
+```
 > **什么是缓存一致性问题**
 
 ```java
