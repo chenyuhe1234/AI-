@@ -1807,6 +1807,45 @@ System.out.println("t 结束了");
 
 ```
 
+#### 如何理解Spring的IOC
+> Bean的生命周期主线
+```
+① 扫描/读取配置（@ComponentScan / XML / @Bean）
+        ↓
+② 生成 BeanDefinition（Bean 的"定义/元数据"：类名、作用域、依赖等）
+        ↓
+③ 实例化（反射 new 出对象）
+        ↓
+④ 属性注入（DI：把依赖注入进去）
+        ↓
+⑤ 初始化（Aware 回调 → BeanPostProcessor 前置 → @PostConstruct/init-method → 后置）
+        ↓
+⑥ 放入单例池（一级缓存 singletonObjects）
+        ↓
+⑦ 使用（getBean / @Autowired 拿到）
+        ↓
+⑧ 销毁（容器关闭时 @PreDestroy / destroy-method）
+
+```
+```
+  配置文件/注解
+       │  读取
+       ▼
+ ┌───────────────┐
+ │ BeanDefinition │  ← Bean 的"图纸"
+ └───────────────┘
+       │  反射实例化
+       ▼
+   [ 空对象 ]  ──属性注入(DI)──→  [ 装配好的对象 ]
+                                      │ 初始化
+                                      ▼
+                              [ 就绪的 Bean ]
+                                      │
+                                      ▼
+                                 单例池缓存
+
+```
+
 
 
 
