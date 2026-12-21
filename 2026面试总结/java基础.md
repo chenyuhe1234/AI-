@@ -1768,6 +1768,46 @@ TIDYING    // 所有任务结束，准备终止
 TERMINATED // 彻底终止
 
 ```
+线程的状态
+```
+NEW           // 新建：new Thread() 但还没 start()
+RUNNABLE      // 可运行：调了 start()，可能正在跑或在等 CPU 时间片
+BLOCKED       // 阻塞：等待获取 synchronized 锁
+WAITING       // 无限等待：wait() / join() / park()，需别人唤醒
+TIMED_WAITING // 计时等待：sleep(n) / wait(n) / join(n)，超时自动醒
+TERMINATED    // 终止：run() 执行完 或 异常退出
+
+```
+```
+                    start()
+       NEW ─────────────────────→ RUNNABLE ──────────────→ TERMINATED
+                                    │  ↑                        ↑
+                      ┌─────────────┤  │                        │
+                      │             │  │                        │
+              获取锁失败 │      拿到锁 │  │ run()结束/异常          │
+                      ↓             │  │                        │
+                  BLOCKED ──────────┘  │                        │
+                                       │                        │
+                          ┌────────────┼────────────┐           │
+                          │            │            │           │
+                   wait()/join()   sleep(n)/     唤醒/超时        │
+                          ↓       wait(n)          ↓             │
+                      WAITING ────→ TIMED_WAITING ─┘             │
+                          │            │                         │
+                          └────────────┴─────────────────────────┘
+
+```
+线程的 join() 有什么用？
+```
+让当前线程等待另一个线程执行结束再继续。
+Thread t = new Thread(() -> { /* 耗时任务 */ });
+t.start();
+t.join();       // main 线程在这里等 t 执行完，再往下走
+System.out.println("t 结束了");
+
+```
+
+
 
 
 
