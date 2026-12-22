@@ -203,4 +203,82 @@ public class MyStartupTask implements ApplicationRunner {
 // 5.启动内嵌容器：如果是 Web 应用，在此阶段启动内嵌的 Tomcat/Jetty/Undertow。
 // 6.执行 Runner：调用所有 CommandLineRunner 和 ApplicationRunner 接口的 run 方法。
 ```
----
+#### Spring事务
+> 核心模型
+```java
+@Transactional 方法
+      │
+      ▼
+┌────────────────────────────────────────────┐
+│  TransactionInterceptor（AOP 环绕通知）      │  ← 事务的"切面"
+│                                            │
+│  ① 获取/创建事务（PlatformTransactionManager）│
+│  ② 从 DataSource 拿连接，setAutoCommit(false)│
+│  ③ 把连接绑定到当前线程（ThreadLocal）⭐      │
+│  ④ pjp.proceed() —— 执行业务方法（用的就是这条连接）│
+│  ⑤ 正常 → commit；异常 → rollback           │
+│  ⑥ 解绑、还连接                              │
+└────────────────────────────────────────────┘
+
+```
+> @Transactional 的 7 个关键属性
+```java
+@Transactional(
+    propagation = Propagation.REQUIRED,   // 传播行为（最重要）
+    isolation = Isolation.DEFAULT,        // 隔离级别
+    timeout = 30,                         // 超时（秒）
+    readOnly = false,                     // 只读优化
+    rollbackFor = Exception.class,        // ⭐ 回滚的异常类型
+    noRollbackFor = BusinessException.class, // 不回滚的异常
+    // transactionManager = "xxxTxManager" // 多数据源时指定
+)
+属性	默认值	一句话
+propagation	REQUIRED	有事务就加入，没有就新建
+isolation	DEFAULT（跟数据库走）	隔离级别，MySQL 默认 RR
+timeout	-1（不超时）	超时自动回滚
+readOnly	false	只读优化（MySQL 可省 undo log）
+rollbackFor	只回滚 RuntimeException+Error ⚠️	受检异常默认不回滚（大坑）
+noRollbackFor	—	指定异常不回滚
+rollbackFor 默认只回滚 RuntimeException 和 Error，Exception（受检异常）不回滚！ 所以必须显式写 rollbackFor = Exception.class。
+```
+> 事务的传播行为
+```java
+传播行为	有外层事务时	无外层事务时	场景
+REQUIRED（默认）⭐	加入外层	新建	绝大多数场景
+REQUIRES_NEW ⭐	挂起外层，新建独立事务	新建	记录日志（外层失败不影响日志）
+NESTED ⭐	建保存点（savepoint）	新建	局部回滚（内层失败只回滚自己）
+SUPPORTS	加入外层	不用事务	查询
+NOT_SUPPORTED	挂起外层	不用事务	强制非事务
+MANDATORY	加入外层	抛异常	必须在外层事务里
+NEVER	抛异常	不用事务	绝不能有事务
+
+【REQUIRED】外层有事务 → 加入
+外层事务 ────────────────────────────
+        └─ 内层(加入) ──┘   ← 内层失败，整体回滚
+
+【REQUIRES_NEW】外层有事务 → 挂起，新建
+外层事务 ──────────┐ (挂起) ┌──────
+                 └─ 内层独立事务 ─┘   ← 内层独立提交，互不影响
+
+【NESTED】外层有事务 → 建保存点
+外层事务 ──────────●──────────────
+                  ↑ savepoint
+               内层 ──┘  ← 内层失败只回滚到 savepoint，外层可继续
+主业务 + 记录操作日志 —— 主业务失败回滚，但日志必须留下（审计要求）→ 日志方法用 REQUIRES_NEW。
+```
+> Spring事务失效场景
+```
+#	场景	根因	解法
+1	非 public	代理无法覆写	改 public
+2	自调用 ⭐	this 不走代理	拆 Bean / 注入自己 / AopContext
+3	catch 吞异常 ⭐	代理感知不到异常	重新抛 / setRollbackOnly
+4	受检异常	默认只回滚 RuntimeException	rollbackFor = Exception.class
+5	传播 NOT_SUPPORTED	主动禁用	改 REQUIRED
+6	MyISAM 引擎	引擎不支持	改 InnoDB
+7	多数据源未指定 TM	不知道用哪个	指定 transactionManager
+8	final/static	无法覆写	去掉修饰符
+```
+
+
+
+
