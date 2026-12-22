@@ -276,17 +276,16 @@ NEVER	抛异常	不用事务	绝不能有事务
 主业务 + 记录操作日志 —— 主业务失败回滚，但日志必须留下（审计要求）→ 日志方法用 REQUIRES_NEW。
 ```
 > Spring事务失效场景
-```
-#	场景	根因	解法
-1	非 public	代理无法覆写	改 public
-2	自调用 ⭐	this 不走代理	拆 Bean / 注入自己 / AopContext
-3	catch 吞异常 ⭐	代理感知不到异常	重新抛 / setRollbackOnly
-4	受检异常	默认只回滚 RuntimeException	rollbackFor = Exception.class
-5	传播 NOT_SUPPORTED	主动禁用	改 REQUIRED
-6	MyISAM 引擎	引擎不支持	改 InnoDB
-7	多数据源未指定 TM	不知道用哪个	指定 transactionManager
-8	final/static	无法覆写	去掉修饰符
-```
+| # | 场景 | 根因 | 解法 |
+|---|------|------|------|
+| 1 | 非 `public` 方法 | 代理无法覆写 | 改为 `public` |
+| 2 | 自调用 ⭐ | `this` 不走代理 | 拆 Bean / 注入自己 / `AopContext` |
+| 3 | `catch` 吞异常 ⭐ | 代理感知不到异常 | 重新抛出 / `setRollbackOnly` |
+| 4 | 受检异常 | 默认只回滚 `RuntimeException` | `rollbackFor = Exception.class` |
+| 5 | 传播 `NOT_SUPPORTED` | 主动禁用事务 | 改为 `REQUIRED` |
+| 6 | MyISAM 引擎 | 引擎不支持事务 | 改为 `InnoDB` |
+| 7 | 多数据源未指定 TM | 不知道用哪个事务管理器 | 指定 `transactionManager` |
+| 8 | `final` / `static` 方法 | 无法被代理覆写 | 去掉修饰符 |
 #### 事务的传播行为设置为NESTED  什么场景下会用到 具体场景分析
 ```
 一句话先给结论：NESTED 就是"嵌套事务 + 保存点（savepoint）"——它让内层失败只回滚到"存档点"，外层可以继续执行并最终提交。所以它适用的唯一场景是："我做了 N 件事，其中某一件失败可以容忍（或需要降级/记录），但不能影响其他已经成功的部分"。
@@ -370,15 +369,6 @@ public class BatchGrantService {
   │    ├─ 插入用户3（成功）
   ...
 COMMIT  → 最终落库：用户1、3、4...（97 条），用户2 没有
-
-
-场景	推荐传播	理由
-批量授权（多用户）	外层 REQUIRED + 内层 NESTED	单用户失败可跳过，成功的一起提交
-单个用户授权（主表+关联表）	REQUIRED	必须整体成功，不能部分提交
-授权 + 写审计日志	日志用 REQUIRES_NEW	主业务回滚，日志必须留
-授权后加积分/发通知	NESTED 或异步	失败可降级，成功要同进退
-vaildUserPrivilege 校验	@NoJalorTransation（不开事务）	只读，无需事务
-Dubbo 调公服平台	不适用	跨系统，savepoint 管不到
 ```
 | 场景 | 推荐传播 | 理由 |
 |------|----------|------|
