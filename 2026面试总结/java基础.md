@@ -2037,6 +2037,11 @@ offset=73 → 减 A(100) → -27 < 0 → 选 A ✅
    ▼
 ⑤ 真正调用 ─── 失败？ ───► ⭐"失败怎么办" = Cluster 容错策略
 
+Failover（默认，失败换台重试，默认 2 次，只重试 RPC 异常不重试业务异常）、Failfast（失败立即报错不重试）、Failsafe（忽略异常返回空）、Failback（后台定时重试）、Forking（并行多个取最快）、Broadcast（广播所有节点）。
+
+最关键的判断标准是是否幂等：Failover 重试能提高成功率，但超时时服务端可能已经执行成功，重试会导致重复调用，所以非幂等的写操作（支付、授权）必须用 Failfast，或者业务做幂等（唯一索引/状态机）双保险。幂等的读操作才用 Failover。
+
+我们 FAPM 的授权写操作用 Failfast + DB 唯一索引兜底，查询类用 Failover，审计日志用 Failsafe，通知所有节点刷缓存用 Broadcast。Cluster 本身也是 SPI 扩展点，可以自定义。」
 ```
 > 策略
 ```
