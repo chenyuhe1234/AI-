@@ -1,4 +1,55 @@
 # SpringBoot常见面试题
+```java
+SpringBoot 三大核心能力
+├── ① 自动配置（AutoConfiguration）   ← 最常考
+│     ├── @SpringBootApplication 三合一
+│     ├── spring.factories / AutoConfiguration.imports
+│     ├── 条件注解 @ConditionalOnXxx
+│     └── @EnableAutoConfiguration 原理
+├── ② starter 起步依赖                ← 依赖聚合
+│     └── spring-boot-starter-web 等
+├── ③ 内嵌容器                        ← 免部署 Tomcat
+│     └── Tomcat/Jetty/Undertow
+└── ④ 启动流程 + 生命周期
+
+```
+
+```java
+@SpringBootApplication
+= @SpringBootConfiguration   // 本质是 @Configuration，标记这是配置类
++ @EnableAutoConfiguration    // ⭐ 开启自动配置（核心）
++ @ComponentScan              // 扫描当前包及子包的 @Component
+
+```
+
+```java
+启动类 @SpringBootApplication
+        │
+        ▼
+@EnableAutoConfiguration
+        │ 通过 @Import 引入
+        ▼
+AutoConfigurationImportSelector
+        │
+        ▼
+① 读取 META-INF/spring.factories（Boot 2.7 及以前）
+   或 META-INF/spring/...AutoConfiguration.imports（Boot 3.0+）
+        │ 拿到一堆自动配置类全限定名
+        ▼
+② 去重、排除（@EnableAutoConfiguration(exclude=...)）
+        │
+        ▼
+③ 条件过滤 @ConditionalOnXxx（按需装配，不是全装）
+        │
+        ▼
+④ 把满足条件的配置类注册成 BeanDefinition，交给 IoC 容器
+        │
+        ▼
+自动配置生效（如 DataSource、DispatcherServlet 自动就绪）
+
+```
+
+
 
 #### 问题1:SpringBoot内置的特殊的接口
 
