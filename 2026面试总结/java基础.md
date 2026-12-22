@@ -2017,6 +2017,130 @@ offset=73 → 减 A(100) → -27 < 0 → 选 A ✅
 // 虚拟节点数默认 160（hash.nodes）
 
 ```
+#### Dubbo 的集群容错策略 调用失败了怎么办
+> 流程
+```
+一次 RPC 调用
+   │
+   ▼
+① Cluster（集群）—— 把多个 Provider 包装成一个"逻辑 Invoker"
+   │
+   ▼
+② Directory —— 拿到可用的 Provider 列表
+   │
+   ▼
+③ Router —— 过滤（标签路由/灰度）
+   │
+   ▼
+④ LoadBalance —— 选一台 ⭐"选谁"
+   │
+   ▼
+⑤ 真正调用 ─── 失败？ ───► ⭐"失败怎么办" = Cluster 容错策略
+
+```
+> 策略
+```
+Dubbo Cluster（SPI 扩展点）
+├── FailoverCluster   ⭐ 默认，失败重试（换台）
+├── FailfastCluster   失败立即报错
+├── FailsafeCluster   失败忽略
+├── FailbackCluster   失败后台重试
+├── ForkingCluster    并行调多个取最快
+├── BroadcastCluster  广播所有，任一失败即失败
+└── AvailableCluster  调第一个可用的（新版本）
+
+```
+> FailoverCluster   ⭐ 默认，失败重试（换台）
+```
+// FailoverClusterInvoker.doInvoke（简化）
+for (int i = 0; i <= retries; i++) {           // retries 默认 2，所以循环 3 次
+    Invoker<T> invoker = select(loadbalance, invokers, invoked, available);  // ← 选一台
+    invoked.add(invoker);                       // 记录已调过的，下次避开
+    try {
+        Result result = invoker.invoke(invocation);
+        return result;
+    } catch (RpcException e) {
+        if (e.isBiz()) { throw e; }             // 业务异常不重试（只重试 RPC 层异常）
+        // 网络超时、连接失败等 → 继续循环重试下一台
+    }
+}
+throw new RpcException("Failed after retry " + retries);
+调用 A → 超时/网络异常
+   │
+   ▼ 重试（避开 A，选 B）
+调用 B → 成功 ✅
+
+```
+> FailfastCluster —— 失败立即报错
+```
+// FailfastClusterInvoker.doInvoke（简化）
+Invoker<T> invoker = select(loadbalance, invokers, null, available);
+try {
+    return invoker.invoke(invocation);
+} catch (Throwable e) {
+    throw new RpcException("Failfast invoke providers...", e);   // ← 直接抛，不重试
+}
+
+调用 A → 失败
+   │
+   ▼ 不重试
+直接抛 RpcException ❌
+
+```
+> FailsafeCluster —— 失败忽略
+```
+try {
+    return invoker.invoke(invocation);
+} catch (Throwable e) {
+    logger.error("Failsafe ignore exception", e);   // 只记日志
+    return new RpcResult();                          // 返回空结果
+}
+
+```
+> FailbackCluster —— 失败后台重试
+```
+原理：调用失败，记录到失败列表，后台定时（默认 5 秒）重试，对调用方立即返回成功。
+try {
+    return invoker.invoke(invocation);
+} catch (Throwable e) {
+    // 失败 → 放入失败队列，后台定时重试
+    addFailed(loadbalance, invokers, invocation);   // 定时任务 5s 后重试
+    return new RpcResult();                          // ← 立即返回"成功"
+}
+调用 A → 失败
+   │
+   ▼ 立即返回（假装成功）
+调用方继续
+   │
+   ▼（后台线程，5 秒后）
+自动重试，直到成功
+
+```
+> ForkingCluster —— 并行调用取最快
+```
+        ┌──► 调 A ──┐
+调用 ───┤          ├──► 谁先回用谁（比如 B 先回，用 B）
+        └──► 调 B ──┘
+
+```
+> BroadcastCluster —— 广播所有
+```
+for (Invoker<T> invoker : invokers) {
+    try {
+        invoker.invoke(invocation);   // 每个都调
+    } catch (RpcException e) {
+        exception = e;                 // 记录异常，继续调下一个
+    }
+}
+if (exception != null) throw exception;   // 只要有一个失败就抛
+
+```
+
+
+
+
+
+
 
 
 
