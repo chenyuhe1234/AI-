@@ -371,6 +371,14 @@ COMMIT  → 最终落库：用户1、3、4...（97 条），用户2 没有
 vaildUserPrivilege 校验	@NoJalorTransation（不开事务）	只读，无需事务
 Dubbo 调公服平台	不适用	跨系统，savepoint 管不到
 ```
+| 场景 | 推荐传播 | 理由 |
+|------|----------|------|
+| 批量授权（多用户） | 外层 REQUIRED + 内层 NESTED | 单用户失败可跳过，成功的一起提交 |
+| 单个用户授权（主表+关联表） | REQUIRED | 必须整体成功，不能部分提交 |
+| 授权 + 写审计日志 | 日志用 REQUIRES_NEW | 主业务回滚，日志必须留 |
+| 授权后加积分/发通知 | NESTED 或异步 | 失败可降级，成功要同进退 |
+| validUserPrivilege 校验 | @NoJalorTransation（不开事务） | 只读，无需事务 |
+| Dubbo 调公服平台 | 不适用 | 跨系统，savepoint 管不到 |
 
 
 
