@@ -2140,6 +2140,40 @@ for (Invoker<T> invoker : invokers) {
 if (exception != null) throw exception;   // 只要有一个失败就抛
 
 ```
+#### 什么是dubbo直连
+```
+Dubbo 直连（Direct Connection）就是"绕过注册中心，Consumer 直接连 Provider 的 IP:端口"。它是 Dubbo 的调试/测试手段，不是生产环境的常规用法。面试官问它，本质是在考你"懂不懂注册中心的作用"和"能不能说清什么场景该用、什么场景千万别用"。
+【常规调用：走注册中心】
+Provider ──注册──► 注册中心(ZK/Nacos) ◄──订阅── Consumer
+                                    │
+                                    ▼ 拿到列表（本地缓存）
+                              Consumer ──TCP──► Provider
+
+
+【直连：绕过注册中心】
+Provider ◄───────── TCP 直连 IP:端口 ───────── Consumer
+        （URL 里写死 Provider 地址，不查注册中心）
+
+```
+> 直连的方式
+```
+方式1:@DubboReference 直接写 url（最常用）
+// 点对点直连：url 指定协议 + IP + 端口 + 接口全名
+@DubboReference(url = "dubbo://192.168.1.100:20880/com.fapm.api.UserService")
+private UserService userService;
+
+
+方式2:XML配置
+<dubbo:reference id="userService"
+                 interface="com.fapm.api.UserService"
+                 url="dubbo://192.168.1.100:20880"
+                 check="false"/>
+
+方式3:-D 启动参数（不改代码，临时直连）
+# 用 JVM 参数指定，覆盖配置里的地址
+java -Ddubbo.reference.com.fapm.api.UserService=dubbo://192.168.1.100:20880 -jar app.jar
+直连时一定要配 check="false"（或 @DubboReference(check = false)）。否则 Consumer 启动时会检查 Provider 是否可用，Provider 没起来就启动失败（check=true 是默认行为，走注册中心时也同理）。
+```
 
 
 
