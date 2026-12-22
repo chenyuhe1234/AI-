@@ -1913,6 +1913,113 @@ RPC的核心组件
 序列化：Dubbo 默认 hessian2
 
 ```
+> RPC 怎么保证"高可用"？
+```
+请求 → 负载均衡选 Provider
+         │
+         ▼
+    调用超时/失败？
+         │
+    ├─ 否 → 返回
+    └─ 是 → Cluster 策略处理
+              ├─ Failover → 换台重试（注意幂等）
+              ├─ Failfast → 立即报错
+              └─ 熔断打开 → 直接降级返回兜底值
+
+```
+Dubbo 的服务注册与发现机制
+```
+① Provider 启动
+      │ 把 接口名+地址+方法 注册到注册中心
+      ▼
+② 注册中心（ZK/Nacos）保存节点
+      │
+③ Consumer 启动
+      │ 订阅接口 → 拉取 Provider 列表（本地缓存）
+      ▼
+④ 调用时：从本地缓存的列表里选（负载均衡）
+      │
+⑤ Provider 下线/宕机
+      │ 注册中心感知 → 推送给 Consumer → 更新本地列表
+      ▼
+⑥ Consumer 拿到新列表，调用自动避开坏节点
+
+```
+
+> 为什么Consumer要本地缓存列表
+```
+性能 + 可用性。每次调用都查注册中心太慢；本地缓存后，即使注册中心挂了，已有列表还能继续调（注册中心不是调用链的强依赖）。
+```
+
+#### Dubbo 的负载均衡策略有哪些？
+```
+Dubbo 负载均衡（SPI 扩展点 LoadBalance）
+├── RandomLoadBalance       ⭐ 默认，加权随机
+├── RoundRobinLoadBalance   加权轮询
+├── LeastActiveLoadBalance  最少活跃调用数
+├── ConsistentHashLoadBalance 一致性哈希
+├── ShortestResponseLoadBalance 最短响应时间（2.7.7+）
+└── （自定义）扩展 LoadBalance 接口
+
+```
+> 权重
+```
+服务端配置：<dubbo:service weight="100"/> 或 @DubboService(weight = 100)
+机器性能不同，分配的流量不同。权重越大，被选中的概率越高。
+```
+> RandomLoadBalance（加权随机，默认）
+```
+随机数 offset ∈ [0, 200)
+
+  [0, 100)   → 机器A（权重100，概率 50%）
+  [100,150)  → 机器B（权重50， 概率 25%）
+  [150,200)  → 机器C（权重50， 概率 25%）
+
+offset=73 → 减 A(100) → -27 < 0 → 选 A ✅
+
+```
+> RoundRobinLoadBalance（加权轮询）
+```
+平滑加权轮询（Smooth Weighted Round Robin）——借鉴 Nginx 算法：
+// 核心思想：每次选"当前权重最大"的，选完后被选者权重减去总权重
+// 每个 Invoker 维护一个 currentWeight
+
+// 初始 currentWeight = [0, 0, 0]，weight = [100, 50, 50]，total = 200
+
+// 第1次：current += weight → [100, 50, 50] → 选最大 A
+//        A 的 current -= total → [0, 50, 50]
+// 第2次：current += weight → [100, 100, 100] → 选 A（并列取第一个）
+//        A -= total → [0, 100, 100]... 
+
+```
+> LeastActiveLoadBalance（最少活跃调用数）
+```
+机器A：活跃 5 个请求（处理慢，堆积）
+机器B：活跃 1 个请求
+机器C：活跃 1 个请求
+
+→ 选 B 或 C（最少活跃），不会给 A
+
+```
+> 一致hash
+```
+原理：相同参数的请求，永远打到同一台机器——用一致性哈希环。
+           0
+       ┌───┴───┐
+    hash环（2^32）
+   机器A(有虚拟节点 A1,A2,A3...)
+   机器B(有虚拟节点 B1,B2,B3...)
+   机器C(有虚拟节点 C1,C2,C3...)
+
+   请求参数 hash → 落到环上某点 → 顺时针找第一个节点 → 就是目标机器
+// 默认用第一个参数做 hash
+// 可通过 hash.arguments 配置用第几个参数
+// 虚拟节点数默认 160（hash.nodes）
+
+```
+
+
+
 
 
 
