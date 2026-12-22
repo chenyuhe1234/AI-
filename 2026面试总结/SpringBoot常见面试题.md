@@ -232,15 +232,24 @@ public class MyStartupTask implements ApplicationRunner {
     noRollbackFor = BusinessException.class, // 不回滚的异常
     // transactionManager = "xxxTxManager" // 多数据源时指定
 )
-属性	默认值	一句话
-propagation	REQUIRED	有事务就加入，没有就新建
-isolation	DEFAULT（跟数据库走）	隔离级别，MySQL 默认 RR
-timeout	-1（不超时）	超时自动回滚
-readOnly	false	只读优化（MySQL 可省 undo log）
-rollbackFor	只回滚 RuntimeException+Error ⚠️	受检异常默认不回滚（大坑）
-noRollbackFor	—	指定异常不回滚
-rollbackFor 默认只回滚 RuntimeException 和 Error，Exception（受检异常）不回滚！ 所以必须显式写 rollbackFor = Exception.class。
+
 ```
+# Spring `@Transactional` 核心属性速查
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `propagation` | `REQUIRED` | 有事务就加入，没有就新建 |
+| `isolation` | `DEFAULT`（跟数据库走） | 隔离级别，MySQL 默认 RR |
+| `timeout` | `-1`（不超时） | 超时自动回滚 |
+| `readOnly` | `false` | 只读优化（MySQL 可省 undo log） |
+| `rollbackFor` | 只回滚 `RuntimeException` + `Error` ⚠️ | 受检异常默认不回滚（大坑） |
+| `noRollbackFor` | — | 指定异常不回滚 |
+
+> ⚠️ **踩坑提醒**：`rollbackFor` 默认只回滚 `RuntimeException` 和 `Error`，受检异常（如 `IOException`、`Exception`）**不会触发回滚**！所以务必显式写上：
+>
+> ```java
+> @Transactional(rollbackFor = Exception.class)
+> ```
 > 事务的传播行为
 ```java
 传播行为	有外层事务时	无外层事务时	场景
