@@ -278,6 +278,100 @@ NEVER	抛异常	不用事务	绝不能有事务
 7	多数据源未指定 TM	不知道用哪个	指定 transactionManager
 8	final/static	无法覆写	去掉修饰符
 ```
+#### 事务的传播行为设置为NESTED  什么场景下会用到 具体场景分析
+```
+一句话先给结论：NESTED 就是"嵌套事务 + 保存点（savepoint）"——它让内层失败只回滚到"存档点"，外层可以继续执行并最终提交。所以它适用的唯一场景是："我做了 N 件事，其中某一件失败可以容忍（或需要降级/记录），但不能影响其他已经成功的部分"。
+【NESTED：一个物理事务 + 多个保存点】
+
+外层事务 BEGIN ──────────────────────────────────────── COMMIT
+       │
+       ├── 操作 A（写库）
+       │
+       ├──● SAVEPOINT sp1        ← 内层方法开始前打存档点
+       │   │
+       │   ├── 内层操作 B
+       │   │
+       │   └── ROLLBACK TO sp1   ← 内层失败，只回滚 B，回到 sp1
+       │
+       ├── 操作 C（写库）          ← 外层继续，不受影响
+       │
+       └──────────────────────────────────── COMMIT ✅
+
+
+① 内层失败，外层能不能"容忍/降级继续"？
+   │
+   ├── 不能（必须整体成功）→ 用 REQUIRED（默认）
+   │
+   └── 能 → ② 内层失败后，外层还要继续执行并最终提交吗？
+              │
+              ├── 是 → ③ 内层数据要不要"跟着外层一起回滚"？
+              │        │
+              │        ├── 要（一致性强绑定）→ NESTED ✅
+              │        └── 不要（内层必须独立保留）→ REQUIRES_NEW
+              │
+              └── 否 → 用 REQUIRED 或拆事务
+内层失败可回滚，但外层最终提交时，内层成功的数据也要一起提交；外层回滚，内层成功的数据也一起回滚。
+```
+> 使用场景
+```
+需求：批量给 100 个用户授权，其中 3 个用户因为"角色不存在"失败
+     → 不能因为这 3 个让 97 个成功的一起回滚
+     → 但这 97 个成功的数据必须最终提交
+     → 如果整个批次最后出现致命错误，97 个也要一起回滚
+```
+```
+@Service
+public class BatchGrantService {
+
+    // 外层：整个批次一个事务
+    @Transactional(rollbackFor = Exception.class)
+    public BatchResult batchGrant(List<GrantReq> reqs) {
+        BatchResult result = new BatchResult();
+        for (GrantReq req : reqs) {
+            try {
+                grantOne(req);              // ← 调用内层（NESTED）
+                result.success(req);
+            } catch (Exception e) {
+                // 单条失败：NESTED 已把它回滚到 savepoint，
+                // 外层事务依然活着，可以继续处理下一条
+                result.fail(req, e.getMessage());
+            }
+        }
+        return result;   // 97 成功 3 失败，最终一起提交 97 条
+    }
+
+    // 内层：NESTED，单条失败只回滚自己
+    @Transactional(propagation = Propagation.NESTED, rollbackFor = Exception.class)
+    public void grantOne(GrantReq req) {
+        userPrivilegeMapper.insert(req);       // 授权主表
+        userRoleMapper.insert(req.getRoleId()); // 关联表
+        // 若这里抛异常 → ROLLBACK TO savepoint → 本条的两次写入都撤销
+        // 但外层的其他记录不受影响
+    }
+}
+
+执行过程：
+外层 BEGIN
+  ├─● SAVEPOINT
+  │    ├─ 插入用户1（成功）
+  │    └─ 提交到外层（不是真提交，只是退出 savepoint 作用域）
+  ├─● SAVEPOINT
+  │    ├─ 插入用户2（失败）→ ROLLBACK TO savepoint → 用户2撤销
+  ├─● SAVEPOINT
+  │    ├─ 插入用户3（成功）
+  ...
+COMMIT  → 最终落库：用户1、3、4...（97 条），用户2 没有
+
+
+场景	推荐传播	理由
+批量授权（多用户）	外层 REQUIRED + 内层 NESTED	单用户失败可跳过，成功的一起提交
+单个用户授权（主表+关联表）	REQUIRED	必须整体成功，不能部分提交
+授权 + 写审计日志	日志用 REQUIRES_NEW	主业务回滚，日志必须留
+授权后加积分/发通知	NESTED 或异步	失败可降级，成功要同进退
+vaildUserPrivilege 校验	@NoJalorTransation（不开事务）	只读，无需事务
+Dubbo 调公服平台	不适用	跨系统，savepoint 管不到
+```
+
 
 
 
