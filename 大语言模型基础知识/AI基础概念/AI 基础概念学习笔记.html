@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 基础概念学习笔记</title>
+  <style>
+    :root {
+      --blue: #3b5bfd;
+      --blue-soft: #eef2ff;
+      --violet: #7c3aed;
+      --violet-soft: #f3efff;
+      --cyan: #0891b2;
+      --cyan-soft: #e6f8fc;
+      --green: #0ea56a;
+      --green-soft: #e8faf3;
+      --orange: #f97316;
+      --orange-soft: #fff4e8;
+      --red: #e5484d;
+      --red-soft: #fff0f0;
+      --pink: #e11d74;
+      --pink-soft: #ffeaf3;
+      --ink: #1b2436;
+      --muted: #5b677d;
+      --line: #e6ebf4;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 18px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: linear-gradient(160deg, #eaf0ff 0%, #f5f9ff 45%, #fff 100%);
+    }
+    .wrap { max-width: 940px; margin: 0 auto; }
+
+    /* 顶部 */
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 20px; padding: 32px 36px 30px; color: #fff;
+      background: linear-gradient(120deg, #2f4ef5 0%, #5b56f6 55%, #8b5cf6 100%);
+      box-shadow: 0 18px 40px rgba(59,91,253,.2);
+      margin-bottom: 18px;
+    }
+    .hero::after {
+      content: ""; position: absolute;
+      width: 280px; height: 280px; right: -70px; top: -130px;
+      border-radius: 50%; background: rgba(255,255,255,.12);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .kicker {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+      font-size: 12px; font-weight: 650; letter-spacing: .05em; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 29px; font-weight: 750; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 14.5px; color: rgba(255,255,255,.92); }
+    .hero p b { color: #ffe68a; }
+
+    /* 流程条 */
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 14px 18px; margin-bottom: 18px;
+      border-radius: 14px; background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 4px 16px rgba(27,36,54,.04);
+    }
+    .flow-label { font-size: 12px; font-weight: 750; color: var(--muted); margin-right: 6px; }
+    .flow .chip {
+      padding: 4px 11px; border-radius: 8px; color: #fff;
+      font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    }
+    .c1 { background: var(--blue); } .c2 { background: var(--cyan); }
+    .c3 { background: var(--violet); } .c4 { background: var(--green); }
+    .c5 { background: var(--orange); } .c6 { background: var(--pink); }
+    .arrow { color: #b6c0d4; font-weight: 700; }
+
+    /* 目录 */
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .toc a {
+      text-decoration: none; font-size: 12.5px; font-weight: 650;
+      padding: 6px 12px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--line); color: var(--muted);
+      transition: all .15s;
+    }
+    .toc a:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    /* 区块 */
+    section {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px 28px 28px; margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(27,36,54,.04);
+    }
+    h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 19px; font-weight: 750; }
+    .num {
+      flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 10px; color: #fff; font-size: 13px; font-weight: 750;
+    }
+    .n1 { background: var(--blue); box-shadow: 0 5px 12px rgba(59,91,253,.25); }
+    .n2 { background: var(--orange); box-shadow: 0 5px 12px rgba(249,115,22,.25); }
+    .n3 { background: var(--cyan); box-shadow: 0 5px 12px rgba(8,145,178,.25); }
+    .n4 { background: var(--violet); box-shadow: 0 5px 12px rgba(124,58,237,.25); }
+    .n5 { background: var(--green); box-shadow: 0 5px 12px rgba(14,165,106,.25); }
+    .n6 { background: var(--pink); box-shadow: 0 5px 12px rgba(225,29,116,.25); }
+    .n7 { background: var(--blue); box-shadow: 0 5px 12px rgba(59,91,253,.25); }
+    h3 {
+      margin: 24px 0 10px; padding-left: 10px;
+      border-left: 4px solid var(--blue);
+      font-size: 15.5px; font-weight: 750;
+    }
+    h3:first-of-type { margin-top: 4px; }
+    .s2 h3 { border-left-color: var(--orange); }
+    .s3 h3 { border-left-color: var(--cyan); }
+    .s4 h3 { border-left-color: var(--violet); }
+    .s5 h3 { border-left-color: var(--green); }
+    .s6 h3 { border-left-color: var(--pink); }
+    .s7 h3 { border-left-color: var(--blue); }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    b, strong { color: var(--ink); }
+    mark {
+      background: linear-gradient(transparent 52%, #ffe27a 52%);
+      color: var(--ink); font-weight: 700; padding: 0 2px;
+    }
+    ul, ol { margin: 8px 0 0; padding-left: 22px; }
+    li { margin-bottom: 5px; }
+    code {
+      padding: 1px 5px; border-radius: 4px;
+      background: var(--blue-soft); color: #2b45b8;
+      font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px;
+    }
+
+    /* 图表容器 */
+    .figure {
+      margin: 14px 0; padding: 14px 16px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fbfcff;
+    }
+    .figure .cap {
+      font-size: 12px; font-weight: 750; color: var(--muted);
+      margin-bottom: 6px; letter-spacing: .02em;
+    }
+    .figure svg { display: block; width: 100%; height: auto; }
+    .arch-img { display: block; width: 100%; max-width: 780px; margin: 0 auto; border-radius: 8px; background: #fff; }
+    .svg-t { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: 700; }
+    .svg-s { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: 450; }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
+    th {
+      text-align: left; padding: 9px 12px; color: #fff;
+      background: var(--blue); font-weight: 700; white-space: nowrap;
+    }
+    th.g2 { background: var(--orange); } th.g3 { background: var(--cyan); }
+    th.g4 { background: var(--violet); } th.g5 { background: var(--green); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(even) td { background: #fafbff; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 700; white-space: nowrap; }
+    .tag {
+      display: inline-block; padding: 1px 8px; border-radius: 6px;
+      color: #fff; font-size: 12px; font-weight: 750; margin-right: 5px;
+    }
+    .tg-blue { background: var(--blue); } .tg-cyan { background: var(--cyan); }
+    .tg-violet { background: var(--violet); } .tg-green { background: var(--green); }
+    .tg-orange { background: var(--orange); } .tg-red { background: var(--red); }
+
+    /* 提示条 & 卡片 */
+    .callout {
+      margin: 12px 0; padding: 11px 15px; border-radius: 9px;
+      border-left: 4px solid var(--blue); background: var(--blue-soft);
+      font-size: 13.5px; color: #263c9c;
+    }
+    .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #8a4708; }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #0b6e49; }
+    .callout b { color: inherit; }
+    .grid { display: grid; gap: 10px; margin: 10px 0; }
+    .g-3 { grid-template-columns: repeat(3, 1fr); }
+    .g-2 { grid-template-columns: repeat(2, 1fr); }
+    .card {
+      padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: #fbfcff;
+    }
+    .card.blue { background: var(--blue-soft); border-color: #dbe3ff; }
+    .card.cyan { background: var(--cyan-soft); border-color: #c5edf7; }
+    .card.violet { background: var(--violet-soft); border-color: #e6ddff; }
+    .card.green { background: var(--green-soft); border-color: #c7f0df; }
+    .card.orange { background: var(--orange-soft); border-color: #ffe0c2; }
+    .card strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .card span { color: var(--muted); font-size: 13px; }
+    .card code { display: inline-block; margin-top: 4px; }
+
+    /* 代码块 */
+    .codebox {
+      border-radius: 12px; overflow: hidden; margin: 12px 0;
+      box-shadow: 0 8px 22px rgba(27,36,54,.16);
+    }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; background: #26324f; color: #cfd8f0;
+      font-size: 12px; font-weight: 650;
+    }
+    .code-head .lang {
+      padding: 1px 8px; border-radius: 5px; color: #fff; font-size: 11px;
+      background: var(--orange);
+    }
+    pre {
+      margin: 0; padding: 14px 16px; background: #1e2740; color: #e8edff;
+      overflow-x: auto; font-size: 12.8px; line-height: 1.75;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Microsoft YaHei", monospace;
+    }
+    .kw { color: #8fb4ff; font-weight: 650; }
+    .st { color: #7be6b5; }
+    .ky { color: #c4a4ff; font-weight: 650; }
+    .ar { color: #ff8fa8; font-weight: 700; }
+    .cm { color: #8896b5; font-style: italic; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
+
+    @media (max-width: 680px) {
+      body { padding: 18px 12px 40px; }
+      .hero { padding: 24px 20px; }
+      .hero h1 { font-size: 23px; }
+      section { padding: 18px 16px 20px; }
+      .g-2, .g-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- 共享箭头标记 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#3b5bfd"/>
+        </marker>
+        <marker id="a-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#0891b2"/>
+        </marker>
+        <marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#f97316"/>
+        </marker>
+        <marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
+        </marker>
+        <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#0ea56a"/>
+        </marker>
+        <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+        </marker>
+      </defs>
+    </svg>
+
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="kicker">AI 学习笔记 · 基础概念 · 整合优化版</span>
+        <h1>AI 基础概念学习笔记</h1>
+        <p>学习主线：<b>AI 是什么 → 机器学习如何换了一种编程方式 → 三大学习方式 → 三类基础任务 → 训练与推理 → LLM 如何生成回答</b>。</p>
+      </div>
+    </header>
+
+    <div class="flow">
+      <span class="flow-label">学习主线</span>
+      <span class="chip c1">AI</span><span class="arrow">→</span>
+      <span class="chip c2">机器学习</span><span class="arrow">→</span>
+      <span class="chip c3">深度学习</span><span class="arrow">→</span>
+      <span class="chip c4">学习方式</span><span class="arrow">→</span>
+      <span class="chip c5">任务类型</span><span class="arrow">→</span>
+      <span class="chip c6">训练 / 推理</span><span class="arrow">→</span>
+      <span class="chip c1">LLM 生成</span>
+    </div>
+
+    <nav class="toc">
+      <a href="#s1">01 概念地图</a>
+      <a href="#s2">02 范式转变</a>
+      <a href="#s3">03 三大学习方式</a>
+      <a href="#s4">04 三类基础任务</a>
+      <a href="#s5">05 训练与推理</a>
+      <a href="#s6">06 LLM 原理</a>
+      <a href="#s7">07 重点速记</a>
+    </nav>
+
+    <!-- 01 -->
+    <section id="s1" class="s1">
+      <h2><span class="num n1">01</span>概念地图：AI / ML / DL / 神经网络</h2>
+
+      <div class="figure">
+        <div class="cap">图 1 · 概念包含关系（由外到内逐层收窄）</div>
+        <svg viewBox="0 0 860 250" role="img" aria-label="AI 包含机器学习，机器学习包含深度学习，深度学习以神经网络为基石">
+          <rect x="8" y="8" width="844" height="234" rx="16" fill="#eef2ff" stroke="#3b5bfd" stroke-width="2"/>
+          <text x="28" y="36" class="svg-t" font-size="15" fill="#3b5bfd">AI 人工智能</text>
+          <text x="140" y="36" class="svg-s" font-size="12" fill="#5b677d">模拟、延伸、扩展人类智能 · 感知 / 思考 / 学习</text>
+
+          <rect x="28" y="52" width="804" height="176" rx="14" fill="#e6f8fc" stroke="#0891b2" stroke-width="2"/>
+          <text x="48" y="80" class="svg-t" font-size="15" fill="#0891b2">ML 机器学习</text>
+          <text x="176" y="80" class="svg-s" font-size="12" fill="#5b677d">看大量数据，自己总结规律并学会做任务</text>
+
+          <rect x="48" y="96" width="764" height="118" rx="12" fill="#f3efff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="68" y="124" class="svg-t" font-size="15" fill="#7c3aed">DL 深度学习</text>
+          <text x="194" y="124" class="svg-s" font-size="12" fill="#5b677d">多层神经网络自动提取复杂特征</text>
+
+          <rect x="68" y="140" width="724" height="60" rx="10" fill="#e8faf3" stroke="#0ea56a" stroke-width="2"/>
+          <text x="88" y="168" class="svg-t" font-size="15" fill="#0ea56a">神经网络 Neural Network</text>
+          <text x="298" y="168" class="svg-s" font-size="12" fill="#5b677d">模仿人脑神经元连接的数学计算模型 · 深度学习的核心基石</text>
+          <text x="88" y="189" class="svg-s" font-size="11.5" fill="#0b6e49">「深」= 几十到上百层　｜　「学习」= 不断调整数以亿计的参数（权重）</text>
+        </svg>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th>概念</th><th>一句话定义</th><th>关键词</th></tr>
+          <tr><td><span class="tag tg-blue">AI</span>人工智能</td><td>计算机科学分支，研究开发能<mark>模拟、延伸和扩展人类智能</mark>的理论、方法与应用系统</td><td>像人一样 <b>感知 / 思考 / 学习</b></td></tr>
+          <tr><td><span class="tag tg-cyan">ML</span>机器学习</td><td>AI 核心分支：让计算机看大量数据，<mark>自己总结规律并学会做任务</mark>，而非人写死规则</td><td>数据 → 规律 → 模型</td></tr>
+          <tr><td><span class="tag tg-violet">DL</span>深度学习</td><td>ML 重要分支：构建<mark>多层人工神经网络</mark>，自动从海量数据中提取复杂特征</td><td>层数深 + 参数以亿计</td></tr>
+          <tr><td><span class="tag tg-green">NN</span>神经网络</td><td>深度学习核心基石：模仿人脑神经元网络、由海量节点连接而成的数学计算模型</td><td>节点、连接、权重</td></tr>
+        </table>
+      </div>
+      <div class="callout"><b>层级关系：</b>神经网络是深度学习的基石 ⊂ 深度学习是机器学习的分支 ⊂ 机器学习是人工智能的核心分支。</div>
+    </section>
+
+    <!-- 02 -->
+    <section id="s2" class="s2">
+      <h2><span class="num n2">02</span>范式转变：传统编程 vs 机器学习</h2>
+
+      <div class="figure">
+        <div class="cap">图 2 · 「人写规则」与「机器学规则」的两条路径</div>
+        <svg viewBox="0 0 860 240" role="img" aria-label="传统编程输入数据加规则输出答案；机器学习输入数据加答案输出模型，再用模型预测">
+          <!-- 传统编程泳道 -->
+          <rect x="8" y="10" width="844" height="94" rx="12" fill="#fff4e8" stroke="#f97316" stroke-width="1.6"/>
+          <text x="24" y="36" class="svg-t" font-size="14" fill="#f97316">传统编程 · 人定义规则</text>
+          <rect x="24" y="50" width="190" height="40" rx="8" fill="#fff" stroke="#f97316"/>
+          <text x="40" y="75" class="svg-t" font-size="13" fill="#1b2436">数据 + 规则（代码）</text>
+          <line x1="214" y1="70" x2="268" y2="70" stroke="#f97316" stroke-width="2" marker-end="url(#a-orange)"/>
+          <rect x="276" y="50" width="180" height="40" rx="8" fill="#fff" stroke="#f97316"/>
+          <text x="300" y="75" class="svg-t" font-size="13" fill="#1b2436">计算机执行匹配</text>
+          <line x1="456" y1="70" x2="510" y2="70" stroke="#f97316" stroke-width="2" marker-end="url(#a-orange)"/>
+          <rect x="518" y="50" width="150" height="40" rx="8" fill="#f97316"/>
+          <text x="553" y="75" class="svg-t" font-size="13" fill="#fff">输出答案</text>
+          <text x="686" y="75" class="svg-s" font-size="11.5" fill="#8a4708">规则变了就要改代码</text>
+
+          <!-- 机器学习泳道 -->
+          <rect x="8" y="126" width="844" height="104" rx="12" fill="#e8faf3" stroke="#0ea56a" stroke-width="1.6"/>
+          <text x="24" y="152" class="svg-t" font-size="14" fill="#0ea56a">机器学习 · 机器学出规则</text>
+          <rect x="24" y="166" width="190" height="46" rx="8" fill="#fff" stroke="#0ea56a"/>
+          <text x="40" y="194" class="svg-t" font-size="13" fill="#1b2436">数据 + 答案（标签）</text>
+          <line x1="214" y1="189" x2="262" y2="189" stroke="#0ea56a" stroke-width="2" marker-end="url(#a-green)"/>
+          <rect x="270" y="166" width="176" height="46" rx="8" fill="#fff" stroke="#0ea56a"/>
+          <text x="286" y="194" class="svg-t" font-size="13" fill="#1b2436">计算机总结规律</text>
+          <line x1="446" y1="189" x2="494" y2="189" stroke="#0ea56a" stroke-width="2" marker-end="url(#a-green)"/>
+          <rect x="502" y="166" width="140" height="46" rx="8" fill="#0ea56a"/>
+          <text x="522" y="194" class="svg-t" font-size="13" fill="#fff">模型（规则）</text>
+          <line x1="642" y1="189" x2="682" y2="189" stroke="#0ea56a" stroke-width="2" marker-end="url(#a-green)"/>
+          <rect x="690" y="166" width="146" height="46" rx="8" fill="#fff" stroke="#0ea56a"/>
+          <text x="704" y="187" class="svg-t" font-size="12.5" fill="#1b2436">新数据</text>
+          <text x="704" y="204" class="svg-s" font-size="11.5" fill="#0b6e49">→ 预测答案</text>
+        </svg>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g2">对比</th><th class="g2">传统编程</th><th class="g2">机器学习</th></tr>
+          <tr><td>人类输入</td><td>数据 + <b>规则（代码）</b></td><td>数据 + <b>答案（标签）</b></td></tr>
+          <tr><td>计算机输出</td><td>答案</td><td><mark>规则（模型）</mark>，再用模型预测新答案</td></tr>
+          <tr><td>核心逻辑</td><td>定义规则、模式匹配</td><td>从数据中自动归纳规律</td></tr>
+          <tr><td>猫的例子</td><td>写死「尖耳朵 + 胡须 = 猫」；猫趴着看不见耳朵就认不出</td><td>看 1 万张标注「猫」的照片，自己找出特征，新照片也能判断</td></tr>
+        </table>
+      </div>
+      <div class="callout warn"><b>本质转变：</b>不是「人把规则写进程序」，而是「<b>数据 + 答案 → 模型自己长出规则</b>」。</div>
+    </section>
+
+    <!-- 03 -->
+    <section id="s3" class="s3">
+      <h2><span class="num n3">03</span>机器学习的三大学习方式</h2>
+
+      <div class="figure">
+        <div class="cap">图 3 · 看「数据 / 反馈」怎么选学习方式</div>
+        <svg viewBox="0 0 860 265" role="img" aria-label="有标签对应监督学习，无标签对应无监督学习，环境奖惩对应强化学习">
+          <rect x="300" y="8" width="260" height="44" rx="22" fill="#1e2740"/>
+          <text x="430" y="36" text-anchor="middle" class="svg-t" font-size="14" fill="#fff">训练数据与反馈长什么样？</text>
+
+          <line x1="430" y1="52" x2="430" y2="78" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="145" y1="78" x2="715" y2="78" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="145" y1="78" x2="145" y2="104" stroke="#3b5bfd" stroke-width="2" marker-end="url(#a-blue)"/>
+          <line x1="430" y1="78" x2="430" y2="104" stroke="#0891b2" stroke-width="2" marker-end="url(#a-cyan)"/>
+          <line x1="715" y1="78" x2="715" y2="104" stroke="#f97316" stroke-width="2" marker-end="url(#a-orange)"/>
+
+          <rect x="20" y="110" width="250" height="138" rx="12" fill="#eef2ff" stroke="#3b5bfd" stroke-width="2"/>
+          <text x="38" y="138" class="svg-t" font-size="15" fill="#3b5bfd">监督学习</text>
+          <text x="38" y="162" class="svg-s" font-size="12" fill="#1b2436">有标签（带标准答案）</text>
+          <text x="38" y="186" class="svg-s" font-size="12" fill="#5b677d">带答案的刷题考试</text>
+          <rect x="38" y="202" width="214" height="30" rx="7" fill="#3b5bfd"/>
+          <text x="145" y="222" text-anchor="middle" class="svg-t" font-size="12" fill="#fff">分类 · 回归</text>
+
+          <rect x="305" y="110" width="250" height="138" rx="12" fill="#e6f8fc" stroke="#0891b2" stroke-width="2"/>
+          <text x="323" y="138" class="svg-t" font-size="15" fill="#0891b2">无监督学习</text>
+          <text x="323" y="162" class="svg-s" font-size="12" fill="#1b2436">无标签（只有输入）</text>
+          <text x="323" y="186" class="svg-s" font-size="12" fill="#5b677d">没有答案的自学与归纳</text>
+          <rect x="323" y="202" width="214" height="30" rx="7" fill="#0891b2"/>
+          <text x="430" y="222" text-anchor="middle" class="svg-t" font-size="12" fill="#fff">聚类 · 降维 · 异常检测</text>
+
+          <rect x="590" y="110" width="250" height="138" rx="12" fill="#fff4e8" stroke="#f97316" stroke-width="2"/>
+          <text x="608" y="138" class="svg-t" font-size="15" fill="#f97316">强化学习</text>
+          <text x="608" y="162" class="svg-s" font-size="12" fill="#1b2436">环境互动：做对加分 / 做错扣分</text>
+          <text x="608" y="186" class="svg-s" font-size="12" fill="#5b677d">试错与奖励</text>
+          <rect x="608" y="202" width="214" height="30" rx="7" fill="#f97316"/>
+          <text x="715" y="222" text-anchor="middle" class="svg-t" font-size="12" fill="#fff">学出最优策略</text>
+        </svg>
+      </div>
+
+      <div class="grid g-3">
+        <div class="card blue"><strong>监督学习 Supervised</strong><span>数据带标签，学习「输入 → 输出」映射。<b>比喻：</b>带标准答案刷题考试。<br>任务：分类、回归。</span></div>
+        <div class="card cyan"><strong>无监督学习 Unsupervised</strong><span>数据无标签，自己发现结构与共性。<b>比喻：</b>按颜色形状给积木分组。<br>任务：聚类、降维。</span></div>
+        <div class="card orange"><strong>强化学习 Reinforcement</strong><span>在环境中试错，最大化累计奖励。<b>比喻：</b>训练小狗、玩超级玛丽。<br>目标：最优策略。</span></div>
+      </div>
+
+      <h3>强化学习的闭环：四个关键角色</h3>
+      <div class="figure">
+        <div class="cap">图 4 · Agent ↔ Environment 的试错循环</div>
+        <svg viewBox="0 0 860 160" role="img" aria-label="智能体向环境发出动作，环境返回奖励与新状态">
+          <rect x="60" y="44" width="230" height="72" rx="12" fill="#7c3aed"/>
+          <text x="175" y="76" text-anchor="middle" class="svg-t" font-size="15" fill="#fff">智能体 Agent</text>
+          <text x="175" y="98" text-anchor="middle" class="svg-s" font-size="12" fill="#ede9fe">学习者 / 决策者（下棋 AI、汽车）</text>
+
+          <rect x="570" y="44" width="230" height="72" rx="12" fill="#f97316"/>
+          <text x="685" y="76" text-anchor="middle" class="svg-t" font-size="15" fill="#fff">环境 Environment</text>
+          <text x="685" y="98" text-anchor="middle" class="svg-s" font-size="12" fill="#ffedd5">外部世界（棋盘、真实马路）</text>
+
+          <line x1="290" y1="66" x2="562" y2="66" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#a-violet)"/>
+          <rect x="362" y="44" width="128" height="24" rx="6" fill="#f3efff" stroke="#7c3aed"/>
+          <text x="426" y="61" text-anchor="middle" class="svg-t" font-size="12" fill="#7c3aed">动作 Action</text>
+
+          <line x1="570" y1="104" x2="298" y2="104" stroke="#f97316" stroke-width="2.5" marker-end="url(#a-orange)"/>
+          <rect x="342" y="112" width="168" height="24" rx="6" fill="#fff4e8" stroke="#f97316"/>
+          <text x="426" y="129" text-anchor="middle" class="svg-t" font-size="12" fill="#f97316">奖励 Reward + 新状态</text>
+        </svg>
+      </div>
+
+      <h3>关键对比</h3>
+      <p><b>监督 vs 无监督</b>：最大区别是<b>有无标签</b>与<b>学习目标</b>。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g3">对比维度</th><th class="g3">监督学习</th><th class="g3">无监督学习</th></tr>
+          <tr><td>数据特征</td><td>有明确<b>标签</b>（已知输入和输出）</td><td><b>无标签</b>（只有输入）</td></tr>
+          <tr><td>学习目标</td><td>学习输入 → 输出的<b>映射关系</b>，预测答案</td><td>探索数据<b>内在结构与分布</b>，分类或压缩</td></tr>
+          <tr><td>反馈机制</td><td><mark>有明确反馈</mark>：对比标准答案即刻纠错（计算损失函数）</td><td>无明确反馈：靠数学上的距离或概率判断合理性</td></tr>
+        </table>
+      </div>
+      <p><b>强化 vs 监督</b>：本质区别在<b>反馈时机</b>与<b>数据来源</b>。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g3">对比维度</th><th class="g3">监督学习</th><th class="g3">强化学习</th></tr>
+          <tr><td>反馈时机</td><td><mark>即时反馈</mark>：做完一步立刻知道对不对</td><td><mark>延迟反馈</mark>：走一步棋，几十步后才知道好坏</td></tr>
+          <tr><td>数据来源</td><td>别人<b>准备好的</b>标注数据</td><td>智能体自己通过<b>探索 Exploration</b> 与 <b>利用 Exploitation</b> 互动产生</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section id="s4" class="s4">
+      <h2><span class="num n4">04</span>三类基础任务：分类 / 回归 / 聚类</h2>
+      <div class="callout violet"><b>一句话记忆：</b>分类是「<b>选阵营</b>」，回归是「<b>估数值</b>」，聚类是「<b>找圈子</b>」。</div>
+
+      <div class="grid g-3">
+        <div class="card blue"><strong>分类 · 选阵营</strong><span>输出：<b>离散标签</b><br>比喻：分拣员把水果放进苹果筐 / 香蕉筐<br>场景：垃圾邮件拦截、医疗诊断、猫狗识别</span></div>
+        <div class="card violet"><strong>回归 · 估数值</strong><span>输出：<b>连续数值</b><br>比喻：估价师给出二手房售价 350.5 万元<br>场景：房价预测、销量预测、气温 25.3℃</span></div>
+        <div class="card cyan"><strong>聚类 · 找圈子</strong><span>输出：<b>自动分组（簇）</b><br>比喻：老师按兴趣把孩子自动分组<br>场景：客户细分、新闻归类、异常交易检测</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g4">任务类型</th><th class="g4">所属流派</th><th class="g4">输出结果</th><th class="g4">核心问题</th></tr>
+          <tr><td>分类 Classification</td><td><span class="tag tg-blue">监督学习</span></td><td>离散的类别（标签）</td><td>「这个东西是什么？」（选 ABCD）</td></tr>
+          <tr><td>回归 Regression</td><td><span class="tag tg-blue">监督学习</span></td><td>连续的数值</td><td>「这个数值是多少？」（填空写数字）</td></tr>
+          <tr><td>聚类 Clustering</td><td><span class="tag tg-cyan">无监督学习</span></td><td>数据的分组（簇）</td><td>「它们谁和谁像？」（物以类聚）</td></tr>
+        </table>
+      </div>
+      <div class="callout"><b>输出形态示意：</b>分类 → <code>垃圾邮件 / 正常邮件</code>；回归 → <code>350.5 万元 / 25.3℃</code>；聚类 → <code>簇A 高价值VIP ｜ 簇B 价格敏感型 ｜ 簇C 沉睡用户</code>。</div>
+    </section>
+
+    <!-- 05 -->
+    <section id="s5" class="s5">
+      <h2><span class="num n5">05</span>训练与推理：模型的生命周期</h2>
+
+      <div class="figure">
+        <div class="cap">图 5 · 从数据到可用服务的两阶段</div>
+        <svg viewBox="0 0 860 215" role="img" aria-label="海量数据经过训练得到模型文件，部署后对新数据进行低延迟推理输出预测结果">
+          <rect x="16" y="64" width="130" height="60" rx="10" fill="#eef2ff" stroke="#3b5bfd" stroke-width="2"/>
+          <text x="81" y="90" text-anchor="middle" class="svg-t" font-size="13" fill="#3b5bfd">海量训练数据</text>
+          <text x="81" y="110" text-anchor="middle" class="svg-s" font-size="11" fill="#5b677d">练习册</text>
+          <line x1="146" y1="94" x2="184" y2="94" stroke="#3b5bfd" stroke-width="2.2" marker-end="url(#a-blue)"/>
+
+          <rect x="192" y="52" width="164" height="84" rx="10" fill="#3b5bfd"/>
+          <text x="274" y="82" text-anchor="middle" class="svg-t" font-size="14" fill="#fff">训练 Training</text>
+          <text x="274" y="103" text-anchor="middle" class="svg-s" font-size="11" fill="#e0e7ff">反复试错 · 调整权重</text>
+          <text x="274" y="122" text-anchor="middle" class="svg-s" font-size="11" fill="#ffe68a">离线 · 高算力 · 慢</text>
+          <line x1="356" y1="94" x2="394" y2="94" stroke="#3b5bfd" stroke-width="2.2" marker-end="url(#a-blue)"/>
+
+          <rect x="402" y="64" width="130" height="60" rx="10" fill="#f97316"/>
+          <text x="467" y="90" text-anchor="middle" class="svg-t" font-size="13" fill="#fff">模型文件</text>
+          <text x="467" y="110" text-anchor="middle" class="svg-s" font-size="11" fill="#ffedd5">数以亿计的参数</text>
+          <line x1="532" y1="94" x2="570" y2="94" stroke="#0ea56a" stroke-width="2.2" marker-end="url(#a-green)"/>
+
+          <rect x="578" y="52" width="164" height="84" rx="10" fill="#0ea56a"/>
+          <text x="660" y="82" text-anchor="middle" class="svg-t" font-size="14" fill="#fff">推理 Inference</text>
+          <text x="660" y="103" text-anchor="middle" class="svg-s" font-size="11" fill="#d1fae5">参数冻结 · 仅前向计算</text>
+          <text x="660" y="122" text-anchor="middle" class="svg-s" font-size="11" fill="#ffe68a">在线 · 低延迟 · 轻</text>
+          <line x1="742" y1="94" x2="778" y2="94" stroke="#0ea56a" stroke-width="2.2" marker-end="url(#a-green)"/>
+
+          <rect x="786" y="64" width="60" height="60" rx="10" fill="#e8faf3" stroke="#0ea56a" stroke-width="2"/>
+          <text x="816" y="90" text-anchor="middle" class="svg-t" font-size="12" fill="#0b6e49">预测</text>
+          <text x="816" y="109" text-anchor="middle" class="svg-t" font-size="12" fill="#0b6e49">结果</text>
+
+          <rect x="574" y="164" width="172" height="38" rx="8" fill="#fff" stroke="#0891b2" stroke-width="1.6"/>
+          <text x="660" y="188" text-anchor="middle" class="svg-t" font-size="12" fill="#0891b2">全新未知数据 ↑</text>
+          <line x1="660" y1="164" x2="660" y2="140" stroke="#0891b2" stroke-width="2" marker-end="url(#a-cyan)"/>
+        </svg>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card blue"><strong>训练 ＝「上学读书、积累知识」</strong><span>海量数据输入 → 不断试错、调整权重（<b>反向传播与参数更新</b>）→ 产出<b>模型文件</b>（「武功秘籍」）。<br>极度消耗资源（成百上千张高端显卡、几天到几个月），<b>离线进行</b>。</span></div>
+        <div class="card green"><strong>推理 ＝「毕业考试、学以致用」</strong><span>模型部署后输入全新数据 → 快速给出预测。<b>参数冻结</b>（不再反向传播）、<b>低延迟</b>（毫秒级）、<b>在线运行</b>（服务器 / 手机 / 边缘设备）。</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g5">对比维度</th><th class="g5">训练 Training</th><th class="g5">推理 Inference</th></tr>
+          <tr><td>阶段目标</td><td>从数据中学习规律，<b>生成模型</b></td><td>使用模型处理新数据，<b>输出结果</b></td></tr>
+          <tr><td>参数状态</td><td>不断<b>更新</b>（寻找最优解）</td><td><mark>固定不变</mark>（仅前向计算）</td></tr>
+          <tr><td>算力需求</td><td>极高（海量 GPU 集群）</td><td>相对较低（普通服务器或手机）</td></tr>
+          <tr><td>时间周期</td><td>漫长（数天、数周甚至数月）</td><td>极短（毫秒级、秒级）</td></tr>
+          <tr><td>生活比喻</td><td>在驾校学车、反复练习</td><td>拿到驾照后自己开车上路</td></tr>
+        </table>
+      </div>
+      <div class="callout green"><b>缺一不可：</b>没有高质量训练，模型什么都不懂；没有高效推理，模型只能待在实验室。日常对话正是「云端庞大训练 + 高效实时推理」共同支撑的。</div>
+    </section>
+
+    <!-- 06 -->
+    <section id="s6" class="s6">
+      <h2><span class="num n6">06</span>大语言模型（LLM）：预测下一个 token</h2>
+
+      <div class="grid g-2">
+        <div class="card pink"><strong>「大」指的是什么</strong><span><b>参数量巨大 + 训练量巨大</b>；海量参数与训练数据让模型学到丰富的语言规律与知识。</span></div>
+        <div class="card orange"><strong>核心工作机制</strong><span><mark>基于上文预测下一个 token</mark>，逐个生成直到完整答案。黑盒视角：输入问题 → 不断生成下一个词 → 形成回答。</span></div>
+      </div>
+
+      <div class="figure">
+        <div class="cap">图 6 · 大语言模型五层流水线（工厂视角）</div>
+        <svg viewBox="0 0 860 225" role="img" aria-label="输入文本经过分词器、编码器自注意力、解码器自回归、输出层生成完整回答">
+          <rect x="14" y="62" width="116" height="66" rx="10" fill="#eef2ff" stroke="#3b5bfd" stroke-width="2"/>
+          <text x="72" y="88" text-anchor="middle" class="svg-t" font-size="13" fill="#3b5bfd">① 输入层</text>
+          <text x="72" y="110" text-anchor="middle" class="svg-s" font-size="11" fill="#5b677d">收货窗口</text>
+          <line x1="130" y1="95" x2="162" y2="95" stroke="#3b5bfd" stroke-width="2" marker-end="url(#a-blue)"/>
+
+          <rect x="170" y="62" width="128" height="66" rx="10" fill="#0891b2"/>
+          <text x="234" y="88" text-anchor="middle" class="svg-t" font-size="13" fill="#fff">② 分词器</text>
+          <text x="234" y="107" text-anchor="middle" class="svg-s" font-size="10.5" fill="#e0f7ff">Token + 数字 ID</text>
+          <text x="234" y="122" text-anchor="middle" class="svg-s" font-size="10.5" fill="#ffe68a">切碎机 / 翻译官</text>
+          <line x1="298" y1="95" x2="330" y2="95" stroke="#0891b2" stroke-width="2" marker-end="url(#a-cyan)"/>
+
+          <rect x="338" y="62" width="146" height="66" rx="10" fill="#7c3aed"/>
+          <text x="411" y="88" text-anchor="middle" class="svg-t" font-size="13" fill="#fff">③ 编码器 / 自注意力</text>
+          <text x="411" y="107" text-anchor="middle" class="svg-s" font-size="10.5" fill="#ede9fe">理解上下文 → 向量矩阵</text>
+          <text x="411" y="122" text-anchor="middle" class="svg-s" font-size="10.5" fill="#ffe68a">阅读理解中枢</text>
+          <line x1="484" y1="95" x2="516" y2="95" stroke="#7c3aed" stroke-width="2" marker-end="url(#a-violet)"/>
+
+          <rect x="524" y="62" width="146" height="66" rx="10" fill="#f97316"/>
+          <text x="597" y="88" text-anchor="middle" class="svg-t" font-size="13" fill="#fff">④ 解码器</text>
+          <text x="597" y="107" text-anchor="middle" class="svg-s" font-size="10.5" fill="#ffedd5">逐词预测下一个 token</text>
+          <text x="597" y="122" text-anchor="middle" class="svg-s" font-size="10.5" fill="#ffe68a">预测与生成引擎</text>
+          <line x1="670" y1="95" x2="702" y2="95" stroke="#f97316" stroke-width="2" marker-end="url(#a-orange)"/>
+
+          <rect x="710" y="62" width="136" height="66" rx="10" fill="#0ea56a"/>
+          <text x="778" y="88" text-anchor="middle" class="svg-t" font-size="13" fill="#fff">⑤ 输出层</text>
+          <text x="778" y="107" text-anchor="middle" class="svg-s" font-size="10.5" fill="#d1fae5">ID 反转 → 文字拼接</text>
+          <text x="778" y="122" text-anchor="middle" class="svg-s" font-size="10.5" fill="#ffe68a">出货 / 翻译窗口</text>
+
+          <path d="M597 128 C597 168 520 168 520 132" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#a-orange)"/>
+          <text x="558" y="186" text-anchor="middle" class="svg-t" font-size="11.5" fill="#f97316">新生成的词加入上下文 → 循环预测（自回归）</text>
+          <text x="180" y="186" class="svg-s" font-size="11.5" fill="#5b677d">注：Decoder-only 模型中，编码器 / 自注意力融合在解码器内部</text>
+        </svg>
+      </div>
+
+      <h3>五层结构与工厂比喻</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g6">结构</th><th class="g6">核心作用</th><th class="g6">工厂比喻</th></tr>
+          <tr><td>① 输入层</td><td>接收原始文本指令（如「今天天气怎么样」）</td><td>收货窗口</td></tr>
+          <tr><td>② 分词器 Tokenizer</td><td>切成最小单位 <b>Token</b>（字、词根、子词），分配唯一数字 ID</td><td>切碎机与翻译官</td></tr>
+          <tr><td>③ 编码器 / 自注意力</td><td><mark>理解上下文</mark>：分析词与词的关系，如「苹果」指水果还是手机（Decoder-only 中融合在解码器内部）</td><td>阅读理解中枢</td></tr>
+          <tr><td>④ 解码器</td><td>计算词汇表每个词作为下一个词的概率，选最高者，接到上下文后继续</td><td>预测与生成引擎</td></tr>
+          <tr><td>⑤ 输出层</td><td>数字 ID 反向转成文字 Token，拼接成完整句子返回</td><td>出货与翻译窗口</td></tr>
+        </table>
+      </div>
+
+      <h3>Transformer 三阶段工作流程</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g6">阶段</th><th class="g6">别名</th><th class="g6">做了什么</th></tr>
+          <tr><td>输入处理</td><td>拆解与准备</td><td>分词器把文本切成 Token 并贴数字标签，让机器能处理</td></tr>
+          <tr><td>编码阶段</td><td>深度阅读与理解</td><td>自注意力机制理清语法结构、上下文逻辑与指代关系，浓缩成<b>高维向量矩阵</b></td></tr>
+          <tr><td>解码阶段</td><td>逐字生成</td><td>基于「概念地图」做<b>自回归（Autoregressive）</b>生成：每次只预测下一个词，加到已有句子后再预测，直到结束符</td></tr>
+        </table>
+      </div>
+
+      <div class="codebox">
+        <div class="code-head"><span>「文字接龙」示意</span><span class="lang">自回归生成</span></div>
+<pre><span class="ky">输入</span>：<span class="st">今天天气怎么样</span>
+  <span class="ar">→</span> Token 序列：[今天, 天气, 怎么样] + 数字 ID
+  <span class="ar">→</span> 自注意力理解上下文 <span class="ar">→</span> 高维向量
+  <span class="ar">→</span> 预测下一个 token 的概率分布：["还"(0.42), "如"(0.21), "今"(0.15), ...]
+  <span class="ar">→</span> 选中「还」加入上下文 <span class="ar">→</span> 再预测「不」<span class="ar">→</span> 再预测「错」<span class="ar">→</span> ... <span class="ar">→</span> 结束符
+<span class="ky">输出</span>：<span class="st">今天天气怎么样还不错</span>
+<span class="cm">（示例仅演示逐词预测过程，不代表真实模型输出）</span></pre>
+      </div>
+      <div class="callout warn"><b>重点：</b>所谓「理解与生成」，在机制上就是<b>不断做下一个 token 的概率预测</b>；Decoder-only 架构中，编码器 / 自注意力环节融合在解码器内部。</div>
+
+      <h3>6.5 Transformer 架构全景：把抽象五层对上真实结构</h3>
+      <div class="figure">
+        <div class="cap">图 7 · Transformer 经典 Encoder-Decoder 架构（左 N× 编码器 / 右 N× 解码器 / 右下因果掩码）</div>
+        <img class="arch-img" src="data:image/jpeg;base64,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" alt="Transformer 架构图：词元嵌入表示与位置编码、多头自注意力、掩码多头自注意力、Add & Norm、位置感知前馈网络、Linear 与 Softmax 输出概率">
+      </div>
+      <div class="grid g-3">
+        <div class="card blue"><strong>① 输入侧（左塔 Encoder × N）</strong><span><code>输入 → 词元嵌入 → ⊕ 位置编码 → 多头自注意力 → Add &amp; Norm → 位置感知前馈 → Add &amp; Norm</code></span></div>
+        <div class="card orange"><strong>② 输出侧（右塔 Decoder × N）</strong><span><code>输出（迭代右移）→ 词元嵌入 → ⊕ 位置编码 → 掩码多头自注意力 → Add &amp; Norm → 多头注意力（接编码器）→ Add &amp; Norm → 前馈 → Add &amp; Norm</code></span></div>
+        <div class="card green"><strong>③ 收尾：输出概率</strong><span><code>Linear → Softmax → 输出概率</code>，把向量映射为词表中每个词的概率，即「预测下一个 token」</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g6">组件</th><th class="g6">作用</th><th class="g6">对应抽象五层</th></tr>
+          <tr><td>词元嵌入表示</td><td>把 Token 转成向量</td><td>分词器之后</td></tr>
+          <tr><td>位置编码</td><td>注入词序位置信息（自注意力本身不含顺序概念）</td><td>编码器 / 解码器输入前</td></tr>
+          <tr><td>多头自注意力</td><td>并行从多个子空间捕捉词与词关系</td><td>编码器「理解上下文」</td></tr>
+          <tr><td>掩码多头自注意力</td><td>因果掩码（图右下下三角矩阵）：<mark>只能看见已生成的左侧词</mark>，防止偷看未来答案</td><td>解码器自回归</td></tr>
+          <tr><td>Add &amp; Norm</td><td>残差连接 + 层归一化，稳定深层网络训练</td><td>每个子层之后</td></tr>
+          <tr><td>位置感知前馈网络</td><td>对每个位置独立做非线性变换</td><td>编码器 / 解码器内部</td></tr>
+          <tr><td>多头注意力（交叉）</td><td>解码器查询编码器输出，把原文信息带进生成过程</td><td>连接左右两塔</td></tr>
+          <tr><td>Linear + Softmax</td><td>映射到词表维度并归一化成概率分布</td><td>输出层</td></tr>
+        </table>
+      </div>
+      <div class="callout"><b>与 Decoder-only 对照：</b>上图是经典 <b>Encoder-Decoder</b> 架构；GPT 等 <b>Decoder-only</b> 模型去掉左侧编码器塔与交叉注意力，只保留「掩码多头自注意力 + 位置感知前馈网络」的堆叠，这正是前文所说「Decoder-only 中编码器/自注意力融合在解码器内部」。两者共享同一核心：<b>基于上文预测下一个 token</b>。</div>
+    </section>
+
+    <!-- 07 -->
+    <section id="s7" class="s7">
+      <h2><span class="num n7">07</span>重点速记与易混辨析</h2>
+      <div class="grid g-2">
+        <div class="card blue"><strong>一条包含链</strong><span><code>AI ⊃ 机器学习 ⊃ 深度学习 ⊃ 神经网络</code>；「深」指层数多，「学习」指海量权重不断调整</span></div>
+        <div class="card orange"><strong>范式分水岭</strong><span>传统编程输入「数据 + 规则」，机器学习输入「数据 + 答案」、<b>输出规则（模型）</b></span></div>
+        <div class="card cyan"><strong>三种学习方式看什么</strong><span>看<b>标签</b>（监督 / 无监督），看<b>环境奖惩与延迟反馈</b>（强化）</span></div>
+        <div class="card violet"><strong>三类任务看输出</strong><span>离散标签 → 分类；连续数值 → 回归；自动分组 → 聚类</span></div>
+        <div class="card green"><strong>训练 vs 推理</strong><span>训练<b>改参数、离线、慢且贵</b>；推理<b>冻参数、在线、快且轻</b></span></div>
+        <div class="card orange"><strong>LLM 一句话</strong><span>「大」= 参数量 + 训练量巨大；机制 = <b>基于上文预测下一个 token</b>；路径 = 输入层 → 分词器 → 编码器/自注意力 → 解码器（自回归）→ 输出层</span></div>
+        <div class="card violet"><strong>架构读图</strong><span>经典 Encoder-Decoder 中，<b>掩码多头自注意力</b>（因果掩码）保证「只看左侧已生成词」，交叉注意力连接原文与生成，Linear + Softmax 输出词表概率；Decoder-only 省去左塔与交叉注意力</span></div>
+      </div>
+      <h3>三组易混点</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g6">易混对</th><th class="g6">一眼区分</th></tr>
+          <tr><td>监督 vs 无监督</td><td><b>有无标签</b>；前者预测答案，后者发现结构</td></tr>
+          <tr><td>强化 vs 监督</td><td><b>反馈时机</b>（延迟 vs 即时）与<b>数据来源</b>（自主探索 vs 预先备好）</td></tr>
+          <tr><td>分类 / 回归 / 聚类</td><td>分类「选阵营」、回归「估数值」、聚类「找圈子」；前两者监督，后者无监督</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <footer>基于《大语言模型基础知识 / 基础概念.md》《大语言模型(LLM).md》与《大语言模型原理.jpg》整理 · 配套 Markdown 版：AI 基础概念学习笔记.md</footer>
+
+  </div>
+</body>
+</html>
