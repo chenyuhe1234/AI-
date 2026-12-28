@@ -36,7 +36,7 @@
       color: var(--ink);
       background: linear-gradient(160deg, #e6f7fb 0%, #f3f6ff 45%, #fff 100%);
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
+    .wrap { max-width: 940px; margin: 0 auto; }
 
     /* 顶部 */
     .hero {
@@ -75,13 +75,14 @@
     }
     .c1 { background: var(--cyan); } .c2 { background: var(--blue); }
     .c3 { background: var(--violet); } .c4 { background: var(--green); }
+    .c5 { background: var(--orange); } .c6 { background: var(--pink); }
     .arrow { color: #b6c0d4; font-weight: 700; }
 
     /* 目录 */
     .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
     .toc a {
-      text-decoration: none; font-size: 13px; font-weight: 650;
-      padding: 6px 13px; border-radius: 999px;
+      text-decoration: none; font-size: 12.5px; font-weight: 650;
+      padding: 6px 12px; border-radius: 999px;
       background: #fff; border: 1px solid var(--line); color: var(--muted);
       transition: all .15s;
     }
@@ -105,6 +106,8 @@
     .n5 { background: var(--orange); box-shadow: 0 5px 12px rgba(249,115,22,.25); }
     .n6 { background: var(--pink); box-shadow: 0 5px 12px rgba(225,29,116,.25); }
     .n7 { background: var(--blue); box-shadow: 0 5px 12px rgba(59,91,253,.25); }
+    .n8 { background: var(--cyan); box-shadow: 0 5px 12px rgba(8,145,178,.25); }
+    .n9 { background: var(--green); box-shadow: 0 5px 12px rgba(14,165,106,.25); }
     h3 {
       margin: 24px 0 10px; padding-left: 10px;
       border-left: 4px solid var(--cyan);
@@ -116,6 +119,8 @@
     .s4 h3 { border-left-color: var(--green); }
     .s5 h3 { border-left-color: var(--orange); }
     .s6 h3 { border-left-color: var(--pink); }
+    .s7 h3 { border-left-color: var(--blue); }
+    .s8 h3 { border-left-color: var(--cyan); }
     p { margin: 0 0 10px; }
     p:last-child { margin-bottom: 0; }
     b, strong { color: var(--ink); }
@@ -125,16 +130,22 @@
     }
     ul, ol { margin: 8px 0 0; padding-left: 22px; }
     li { margin-bottom: 5px; }
+    code {
+      padding: 1px 5px; border-radius: 4px;
+      background: var(--blue-soft); color: #2b45b8;
+      font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px;
+    }
 
     /* 表格 */
     .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
     th {
       text-align: left; padding: 9px 12px; color: #fff;
       background: var(--cyan); font-weight: 700; white-space: nowrap;
     }
     th.g2 { background: var(--blue); } th.g3 { background: var(--violet); }
     th.g4 { background: var(--orange); } th.g5 { background: var(--green); }
+    th.g6 { background: var(--pink); }
     td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
     tr:nth-child(even) td { background: #fafbff; }
     tr:last-child td { border-bottom: none; }
@@ -156,6 +167,7 @@
     }
     .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #8a4708; }
     .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #0b6e49; }
+    .callout.violet { border-left-color: var(--violet); background: var(--violet-soft); color: #4c2a9e; }
     .callout b { color: inherit; }
 
     /* 卡片 */
@@ -171,6 +183,7 @@
     .card.violet { background: var(--violet-soft); border-color: #e6ddff; }
     .card.green { background: var(--green-soft); border-color: #c7f0df; }
     .card.orange { background: var(--orange-soft); border-color: #ffe0c2; }
+    .card.red { background: var(--red-soft); border-color: #ffd6d8; }
     .card strong { display: block; font-size: 14px; margin-bottom: 2px; }
     .card span { color: var(--muted); font-size: 13px; }
 
@@ -204,6 +217,23 @@
     .ar { color: #ff8fa8; font-weight: 700; }
     .code-cap { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
 
+    /* 技巧列表 */
+    .tips { display: grid; gap: 10px; margin-top: 10px; }
+    .tip {
+      display: grid; grid-template-columns: 26px 1fr; gap: 10px;
+      padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--line); background: #fbfcff;
+    }
+    .tip .tnum {
+      width: 24px; height: 24px; display: grid; place-items: center;
+      border-radius: 7px; color: #fff; font-size: 12px; font-weight: 750;
+      background: var(--blue);
+    }
+    .tip.alt .tnum { background: var(--cyan); }
+    .tip.alt2 .tnum { background: var(--green); }
+    .tip b { display: block; font-size: 14px; }
+    .tip span { color: var(--muted); font-size: 13px; }
+
     footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
 
     @media (max-width: 680px) {
@@ -220,9 +250,9 @@
 
     <header class="hero">
       <div class="hero-inner">
-        <span class="kicker">AI 学习笔记 · Agent Skill &amp; MCP</span>
+        <span class="kicker">AI 学习笔记 · Agent Skill &amp; MCP · 整合优化版</span>
         <h1>Agent Skill 与 MCP 学习笔记</h1>
-        <p>核心主线：<b>MCP 提供底层能力接口（怎么连），Skills 编排调用逻辑（怎么做）</b>，二者结合构建强大的数字员工。</p>
+        <p>核心主线：<b>MCP 负责「怎么连」（底层能力接口），Skill 负责「怎么做」（上层编排逻辑）</b>，二者结合构建数字员工。</p>
       </div>
     </header>
 
@@ -231,58 +261,67 @@
       <span class="chip c1">MCP 原子工具</span><span class="arrow">→</span>
       <span class="chip c2">MCP 连接接入</span><span class="arrow">→</span>
       <span class="chip c3">Skill 逻辑编排</span><span class="arrow">→</span>
-      <span class="chip c4">场景化自动执行</span>
+      <span class="chip c4">场景化自动执行</span><span class="arrow">→</span>
+      <span class="chip c5">数字员工</span>
     </div>
 
     <nav class="toc">
-      <a href="#s1">01 何时用 Skill</a>
-      <a href="#s2">02 Skill 与 MCP 分工</a>
-      <a href="#s3">03 核心优势</a>
-      <a href="#s4">04 三层渐进式原理</a>
+      <a href="#s1">01 什么是 Skill</a>
+      <a href="#s2">02 三者辨析</a>
+      <a href="#s3">03 MCP 分工</a>
+      <a href="#s4">04 三层渐进式</a>
       <a href="#s5">05 代码案例</a>
-      <a href="#s6">06 四种创建方法</a>
-      <a href="#s7">07 重点速记</a>
+      <a href="#s6">06 设计原则</a>
+      <a href="#s7">07 使用技巧</a>
+      <a href="#s8">08 创建方法</a>
+      <a href="#s9">09 重点速记</a>
     </nav>
 
     <!-- 01 -->
     <section id="s1" class="s1">
-      <h2><span class="num n1">01</span>什么时候应该用 Skill</h2>
-      <div class="grid g-3">
-        <div class="card cyan"><strong>场景一 · 重复解释</strong><span>反复向 AI 解释同一件事 → 打包成 Skill，<b>一次创建、永久复用</b></span></div>
-        <div class="card blue"><strong>场景二 · 特定知识</strong><span>通用能力够但缺垂直知识 → 在 Skill 中放置知识材料</span></div>
-        <div class="card violet"><strong>场景三 · 多流程协同</strong><span>复杂任务需组合多个流程 → 多个 Skill 联用处理</span></div>
+      <h2><span class="num n1">01</span>什么是 Skill</h2>
+      <p><strong>定义</strong>：一个 Skill 是封装了<mark>特定任务或工作流指令集的简单文件夹</mark>。Agent 只需学习一次，就能在后续所有交互中重复使用你的偏好、流程与领域知识。</p>
+      <div class="callout"><b>定位：</b>Skill 是连接<b>「用户意图」</b>与<b>「底层工具」</b>的智能胶水层——工具解决「能做某事」，Skill 教会 Agent <b>「如何一步步高质量地完成」</b>，差异在于内嵌了<b>专家级的决策逻辑与路径</b>。</div>
+      <h3>标准目录结构</h3>
+      <div class="codebox">
+        <div class="code-head"><span>your-skill-name/</span><span class="lang txt">目录</span></div>
+<pre>your-skill-name/
+├── <span class="ky">SKILL.md</span>        <span class="cm"># 【必需】核心指令文件，包含 YAML 元数据</span>
+├── <span class="fn">scripts/</span>        <span class="cm"># 【可选】可执行脚本（Python、Bash 等）</span>
+├── <span class="fn">references/</span>     <span class="cm"># 【可选】供 SKILL.md 按需读取的参考文档</span>
+└── <span class="fn">assets/</span>         <span class="cm"># 【可选】用于生成结果的模板、图标等资源</span></pre>
       </div>
-      <div class="callout"><b>核心判断：</b>一项任务如果需要<b>反复教 AI、提供特定材料、或组合多个步骤</b>——就值得做成 Skill。</div>
     </section>
 
     <!-- 02 -->
     <section id="s2" class="s2">
-      <h2><span class="num n2">02</span>Skill 与 MCP 的分工</h2>
+      <h2><span class="num n2">02</span>Skill / Prompt / Tool 三者辨析</h2>
       <div class="table-wrap">
         <table>
-          <tr><th class="g2">维度</th><th class="g2">MCP（Model Context Protocol）</th><th class="g2">Skills</th></tr>
-          <tr><td>层级定位</td><td>底层标准接口 / 连接协议</td><td>上层编排逻辑</td></tr>
-          <tr><td>回答的问题</td><td><mark>怎么连</mark></td><td><mark>怎么做</mark></td></tr>
-          <tr><td>核心作用</td><td>标准化工具接入与连接能力</td><td>串联多个工具，实现复杂场景自动化</td></tr>
-          <tr><td>类比</td><td>提供原子化的<b>"零件"</b></td><td>把零件组装成可复用的<b>"场景模块"</b></td></tr>
+          <tr><th class="g2">维度</th><th class="g2"><span class="tag tg-violet">Skill</span>技能</th><th class="g2"><span class="tag tg-orange">Prompt</span>提示</th><th class="g2"><span class="tag tg-cyan">Tool</span>工具 / 函数</th></tr>
+          <tr><td>核心本质</td><td>工作流（Workflow）的知识封装</td><td>一次性给模型的指令</td><td>模型可调用的具体能力</td></tr>
+          <tr><td>形态</td><td>结构化文件夹：指令 + 脚本 + 文档</td><td>自然语言文本</td><td>清晰的 API 接口（如 OpenAI Schema）</td></tr>
+          <tr><td>解决问题</td><td><mark>How to do it</mark>（应该如何做）</td><td><mark>What to do now</mark>（这次做什么）</td><td><mark>What can be done</mark>（可以做什么）</td></tr>
+          <tr><td>典型场景</td><td>多步骤可复用流程：按公司风格生成周报、代码审查并修复告警</td><td>临时一次性任务：总结这段文字</td><td>原子化确定性操作：查天气、发邮件</td></tr>
+          <tr><td>上下文消耗</td><td><b style="color:var(--green)">低</b>：渐进式披露，触发时按需加载</td><td><b style="color:var(--red)">高</b>：每次完整提供</td><td><b style="color:var(--orange)">中</b>：调用时消耗接口定义 Token</td></tr>
         </table>
       </div>
-      <div class="callout green"><b>一句话记住：</b>MCP 解决"工具怎么接进来"，Skill 解决"接进来之后按什么流程做事"。</div>
+      <div class="callout violet"><b>一句话：</b>Prompt 是口头吩咐，Tool 是手上的零件，Skill 是写好的员工手册。</div>
     </section>
 
     <!-- 03 -->
     <section id="s3" class="s3">
-      <h2><span class="num n3">03</span>Skill 的核心优势</h2>
-      <div class="flow" style="margin:0 0 12px;box-shadow:none">
-        <span class="chip c1">持久化</span><span class="arrow">+</span>
-        <span class="chip c3">模块化</span><span class="arrow">+</span>
-        <span class="chip c4">复用</span>
+      <h2><span class="num n3">03</span>MCP 与 Skill 的分工</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g3">维度</th><th class="g3">MCP（Model Context Protocol）</th><th class="g3">Skills</th></tr>
+          <tr><td>层级定位</td><td>底层标准接口 / 连接协议</td><td>上层编排逻辑</td></tr>
+          <tr><td>回答的问题</td><td><mark>怎么连</mark></td><td><mark>怎么做</mark></td></tr>
+          <tr><td>核心作用</td><td>标准化工具接入与连接能力</td><td>串联多个工具，实现复杂场景自动化</td></tr>
+          <tr><td>类比</td><td>原子化的<b>「零件」</b></td><td>组装好的<b>「场景模块」</b></td></tr>
+        </table>
       </div>
-      <ul>
-        <li><b>Prompt 像口头吩咐</b>，说完就忘；<b>Skill 像员工手册</b>，写好之后谁都可以用、随时可调用。</li>
-        <li><b>无需写代码</b>：纯自然语言即可创建。</li>
-        <li><b>不绑定单一工具</b>：不限于 Claude Code，Cursor、Trae 等 IDE 都支持。</li>
-      </ul>
+      <div class="callout green"><b>一句话记住：</b>MCP 解决「工具怎么接进来」，Skill 解决「接进来之后按什么流程做事」。Skill 不限于单一 IDE，Claude Code、Cursor、Trae 等均支持。</div>
     </section>
 
     <!-- 04 -->
@@ -292,23 +331,36 @@
       <div class="table-wrap">
         <table>
           <tr><th class="g4">层级</th><th class="g4">解决的问题</th><th class="g4">内容</th><th class="g4">类比</th></tr>
-          <tr><td><span class="tag tg-green">第一层</span>原子能力封装</td><td><mark>有什么能力</mark></td><td>将底层工具/API（如经 MCP 接入的系统接口）封装为功能单一、接口清晰的标准化原子单元</td><td>乐高<b>单个零件</b></td></tr>
-          <tr><td><span class="tag tg-blue">第二层</span>逻辑编排组合</td><td><mark>如何组合</mark></td><td>用自然语言或低代码串联多个原子技能，定义执行顺序、数据流转与条件判断，形成可复用工作流</td><td>组装成<b>机械组件</b></td></tr>
-          <tr><td><span class="tag tg-violet">第三层</span>场景化智能应用</td><td><mark>在什么场景下用</mark></td><td>将工作流嵌入具体业务场景，结合上下文理解与意图识别，用户一句自然语言即可端到端完成</td><td>交付<b>智能助手</b></td></tr>
+          <tr><td><span class="tag tg-green">第一层</span>原子能力封装</td><td><mark>有什么能力</mark></td><td>底层工具/API（如经 MCP 接入的系统接口）封装为功能单一、接口清晰的标准化原子单元</td><td>乐高<b>单个零件</b></td></tr>
+          <tr><td><span class="tag tg-blue">第二层</span>逻辑编排组合</td><td><mark>如何组合</mark></td><td>用自然语言或低代码串联原子技能，定义执行顺序、数据流转与条件判断，形成可复用工作流</td><td>组装成<b>机械组件</b></td></tr>
+          <tr><td><span class="tag tg-violet">第三层</span>场景化智能应用</td><td><mark>在什么场景下用</mark></td><td>工作流嵌入具体业务场景，结合上下文与意图识别，一句自然语言即可端到端完成</td><td>交付<b>智能助手</b></td></tr>
         </table>
       </div>
+      <div class="callout"><b>配套机制「渐进式披露」：</b>Skill 的元数据先常驻，正文与 <code>references/</code> 只在触发时按需加载，因此上下文消耗低。</div>
     </section>
 
     <!-- 05 -->
     <section id="s5" class="s5">
       <h2><span class="num n5">05</span>代码案例：从 MCP 原子工具到 Skill 编排</h2>
-      <div class="callout warn"><b>说明：</b>以下代码为<b>教学示意</b>，工具名、字段与接口按实际系统替换。核心看点是：<b>MCP 只暴露单个原子能力，Skill 用自然语言写出串联规则。</b></div>
+      <div class="callout warn"><b>说明：</b>以下代码为<b>教学示意</b>，工具名、字段与接口按实际系统替换。核心看点是：<b>MCP 暴露单个原子能力，Skill 用自然语言写清串联规则与质量标准。</b></div>
 
-      <h3>5.1 MCP 侧：定义一个原子工具（提供"怎么连"）</h3>
-      <p class="code-cap">每个工具功能单一、输入输出清晰——这就是"原子化零件"。MCP 本身不规定先查什么、后查什么。</p>
+      <h3>5.1 目录总览：把两者放在一个项目里</h3>
+      <div class="codebox">
+        <div class="code-head"><span>order-assistant/</span><span class="lang txt">目录</span></div>
+<pre>order-assistant/
+├── <span class="fn">mcp-servers/order-service/server.py</span>   <span class="cm"># MCP：原子工具</span>
+├── <span class="fn">.codebuddy/skills/order-reply/</span>
+│   ├── <span class="ky">SKILL.md</span>                          <span class="cm"># Skill：SOP + 元数据 + 质检清单</span>
+│   ├── <span class="fn">scripts/check_policy.py</span>           <span class="cm"># 可选：确定性校验脚本</span>
+│   └── <span class="fn">references/service_policy.md</span>      <span class="cm"># 可选：按需加载的口径文档</span>
+└── <span class="ky">~/.workbuddy/mcp.json</span>                 <span class="cm"># 连接配置（示意路径）</span></pre>
+      </div>
+
+      <h3>5.2 MCP 侧：定义原子工具（提供「怎么连」）</h3>
+      <p class="code-cap">每个工具功能单一、输入输出清晰——即「原子化零件」。MCP <b>不规定</b>先查什么、后查什么，也不含业务判断。</p>
       <div class="codebox">
         <div class="code-head"><span>server.py —— 最小 MCP 服务</span><span class="lang">Python</span></div>
-<pre><span class="cm"># 只提供"查订单 / 查物流"两个原子能力，不做流程判断</span>
+<pre><span class="cm"># 只提供两个单一职责的工具，不做流程判断</span>
 <span class="kw">from</span> mcp.server.fastmcp <span class="kw">import</span> FastMCP
 
 mcp <span class="ar">=</span> <span class="fn">FastMCP</span>(<span class="st">"order-service"</span>)
@@ -316,7 +368,6 @@ mcp <span class="ar">=</span> <span class="fn">FastMCP</span>(<span class="st">"
 <span class="ar">@mcp.tool()</span>
 <span class="kw">def</span> <span class="fn">query_order</span>(order_id: str) <span class="ar">-&gt;</span> dict:
     <span class="st">"""按订单号查询订单状态（原子能力）"""</span>
-    <span class="cm"># 实际项目中这里调用数据库或订单系统 API</span>
     <span class="kw">return</span> {<span class="st">"order_id"</span>: order_id, <span class="st">"status"</span>: <span class="st">"shipped"</span>, <span class="st">"amount"</span>: <span class="st">299.0</span>}
 
 <span class="ar">@mcp.tool()</span>
@@ -328,57 +379,76 @@ mcp <span class="ar">=</span> <span class="fn">FastMCP</span>(<span class="st">"
     mcp.<span class="fn">run</span>()   <span class="cm"># 通过标准 MCP 协议对外暴露工具</span></pre>
       </div>
 
-      <h3>5.2 MCP 侧：把工具接入 Agent（连接配置）</h3>
-      <p class="code-cap">在 WorkBuddy 中，对应的自定义 MCP 配置文件为 <code>~/.workbuddy/mcp.json</code>；写入后需在连接器管理页信任并启用。接入后 Agent 才能"看见"这些工具。</p>
+      <h3>5.3 MCP 侧：接入配置</h3>
+      <p class="code-cap">在 WorkBuddy 中，自定义 MCP 配置写入 <code>~/.workbuddy/mcp.json</code>，随后在连接器管理页信任并启用；接入后 Agent 才能「看见」上述工具。</p>
       <div class="codebox">
         <div class="code-head"><span>mcp.json —— 连接配置</span><span class="lang json">JSON</span></div>
 <pre>{
   <span class="ky">"mcpServers"</span>: {
     <span class="ky">"order-service"</span>: {
       <span class="ky">"command"</span>: <span class="st">"python"</span>,
-      <span class="ky">"args"</span>: [<span class="st">"D:/workspace/order-service/server.py"</span>]
+      <span class="ky">"args"</span>: [<span class="st">"D:/workspace/order-assistant/mcp-servers/order-service/server.py"</span>]
     }
   }
 }</pre>
       </div>
 
-      <h3>5.3 Skill 侧：用自然语言编排 SOP（提供"怎么做"）</h3>
-      <p class="code-cap">Skill 是<b>纯自然语言</b>的"员工手册"——它不替代 MCP，而是决定<b>何时调用哪个工具、如何判断、按什么格式输出</b>。</p>
+      <h3>5.4 Skill 侧：完整的 SKILL.md（提供「怎么做」）</h3>
+      <p class="code-cap"><code>description</code> 是<b>触发契约</b>；正文定义<b>调用顺序、条件判断、幂等与输出</b>；<code>references/</code> 按需读取。</p>
       <div class="codebox">
         <div class="code-head"><span>SKILL.md —— 订单异常回复</span><span class="lang md">Markdown</span></div>
 <pre><span class="cm">---</span>
 <span class="ky">name</span>: 订单异常回复
-<span class="ky">description</span>: 当客户咨询订单状态或物流进度时，查询订单与物流信息并生成礼貌回复。
+<span class="ky">description</span>: 当客户咨询订单状态或物流进度时，查询订单与物流信息并按模板生成礼貌回复。
+             触发词：订单状态、物流单号、查订单、订单异常回复。
 <span class="cm">---</span>
 
 <span class="kw"># 订单异常回复</span>
 
 <span class="kw">## 执行步骤</span>
-1. 调用 MCP 工具 <span class="fn">query_order</span>，用用户提供的订单号查询状态。
-2. 若状态为 shipped，继续调用 <span class="fn">query_logistics</span> 获取物流单号；
-   若状态为 pending，直接告知"订单处理中"，无需查物流。
-3. 按以下格式回复客户：
-   - 订单号：{order_id}
-   - 当前状态：{status}
-   - 物流单号：{tracking_no}（如有）
-   - 语气：简洁、礼貌，不编造未查到的信息。
+1. 调用 MCP 工具 <span class="fn">query_order</span>，用订单号查询状态；若订单号缺失，先向用户询问，不要猜测。
+2. 条件判断：
+   - status = shipped → 调用 <span class="fn">query_logistics</span> 获取物流单号；
+   - status = pending → 直接告知「订单处理中」，无需查物流。
+3. 幂等性检查：回复前确认是否已向该客户发送过同订单号回复，避免重复。
+4. 按模板输出：订单号 / 当前状态 / 物流单号（如有）/ 礼貌说明。
 
-<span class="kw">## 知识参考</span>
-- 见 references/service_policy.md（退换货与时效口径）</pre>
+<span class="kw">## 质量控制</span>
+- 不得编造未查到的字段；查不到时明确说明「暂未查询到」。
+- 参考 references/service_policy.md 核对退换货与时效口径。
+- 关键步骤日志格式：<span class="st">[order-reply] step=... order_id=... status=...</span>
+
+<span class="kw">## 质量检查清单</span>
+- [ ] 订单号与查询结果一致
+- [ ] 物流单号仅在 shipped 状态出现
+- [ ] 未出现异常编造字段</pre>
       </div>
 
-      <h3>5.4 效果对照：只有 MCP vs Skill + MCP</h3>
+      <h3>5.5 触发方式对照与反面示例</h3>
+      <div class="codebox">
+        <div class="code-head"><span>三种触发写法</span><span class="lang txt">对比</span></div>
+<pre><span class="cm">模糊说法</span>  「帮我看看这个订单」                       <span class="ar">→</span> 可能不触发，或凭空回答
+<span class="fn">精准触发</span>  「按订单异常回复处理订单 007」            <span class="ar">→</span> 命中触发词
+<span class="ky">直接引用</span>  <span class="st">@.codebuddy/skills/order-reply 处理订单 007</span> <span class="ar">→</span> 绕过关键词匹配，100% 命中</pre>
+      </div>
+      <p class="code-cap"><b>反面示例（Few-shot Negative）</b>比只说「要什么」更有效：</p>
+      <div class="codebox">
+        <div class="code-head"><span>反面示例</span><span class="lang txt">Prompt</span></div>
+<pre>注意：<span class="ar">不要</span>使用白色背景，<span class="ar">不要</span>超过 15 个节点，<span class="ar">不要</span>用默认 Mermaid 主题。</pre>
+      </div>
+
+      <h3>5.6 效果对照：只有 MCP vs Skill + MCP</h3>
       <div class="table-wrap">
         <table>
           <tr><th class="g5">交互方式</th><th class="g5">用户怎么说</th><th class="g5">实际发生什么</th></tr>
           <tr><td><span class="tag tg-cyan">只用 MCP</span></td><td>「查一下订单 007，已发货的话把物流单号整理成给客户的回复」</td><td>Agent 每次临时理解顺序、判断条件与格式，容易漏步骤或发挥不稳定</td></tr>
-          <tr><td><span class="tag tg-orange">Prompt 口头吩咐</span></td><td>每次把整套要求重新贴一遍</td><td>说完即忘，换一次会话就要重讲</td></tr>
+          <tr><td><span class="tag tg-orange">Prompt 口头吩咐</span></td><td>每次把整套要求重新贴一遍</td><td>说完即忘，换一次会话就要重讲，且上下文消耗高</td></tr>
           <tr><td><span class="tag tg-green">Skill + MCP</span></td><td>「按订单异常回复处理订单 007」</td><td><b>Skill 提供固定 SOP → 依次调用 query_order、query_logistics → 按模板输出；一次创建，永久复用</b></td></tr>
         </table>
       </div>
       <div class="codebox">
         <div class="code-head"><span>组合关系</span><span class="lang txt">逻辑</span></div>
-<pre><span class="ky">Skill</span>（怎么做：步骤 / 条件 / 格式）
+<pre><span class="ky">Skill</span>（怎么做：步骤 / 条件 / 格式 / 质检）
    <span class="ar">↓</span> 编排调用
 <span class="ky">MCP</span>（怎么连：query_order / query_logistics）
    <span class="ar">↓</span> 返回结果
@@ -388,31 +458,81 @@ mcp <span class="ar">=</span> <span class="fn">FastMCP</span>(<span class="st">"
 
     <!-- 06 -->
     <section id="s6" class="s6">
-      <h2><span class="num n6">06</span>四种创建 Skill 的方法</h2>
+      <h2><span class="num n6">06</span>设计原则：把 Skill 当作微服务</h2>
       <div class="table-wrap">
         <table>
-          <tr><th class="g5">方法</th><th class="g5">做法</th><th class="g5">适用场景</th></tr>
-          <tr><td><span class="tag tg-pink">1</span>把提示词做成 Skill</td><td>把反复使用的优质 Prompt 固化为 Skill 文件</td><td>重复解释、固定输出风格</td></tr>
-          <tr><td><span class="tag tg-pink">2</span>描述 SOP 创建 Skill</td><td>用自然语言写清步骤、条件判断与交付格式</td><td>标准作业流程、多步骤任务</td></tr>
-          <tr><td><span class="tag tg-pink">3</span>把对话做成 Skill</td><td>从一次成功的对话中提炼任务流程与要求</td><td>已跑通的最佳实践，沉淀复用</td></tr>
-          <tr><td><span class="tag tg-pink">4</span>脚本与参考文件</td><td>附带可执行脚本、模板与知识文档（scripts/、references/）</td><td>需要垂直知识或确定性处理能力</td></tr>
+          <tr><th class="g6">原则</th><th class="g6">含义</th><th class="g6">落地做法</th></tr>
+          <tr><td>原子化与单一职责</td><td>一个 Skill 只做好一件定义明确的事</td><td>避免「万能 Skill」；把「项目管理」拆成「创建冲刺计划」「生成项目周报」「同步任务状态」</td></tr>
+          <tr><td>稳定的输入输出契约</td><td>触发条件与执行结果可预测，是用户信任的基础</td><td>写清 <code>SKILL.md</code> 的 <code>description</code> 字段</td></tr>
+          <tr><td>状态管理与幂等性</td><td>有副作用的操作多次执行不应产生重复结果</td><td>工作流中加入「是否已存在」检查</td></tr>
+          <tr><td>可监控与可观测</td><td>像后端服务一样可追踪</td><td>在指令中定义关键步骤的日志输出格式</td></tr>
         </table>
       </div>
+      <div class="callout violet"><b>核心类比：</b><code>SKILL.md</code> 就是 <b>API 文档</b>，<code>scripts/</code> 是<b>业务逻辑实现</b>，<code>references/</code> 是<b>外部依赖文档</b>。</div>
     </section>
 
     <!-- 07 -->
     <section id="s7" class="s7">
-      <h2><span class="num n7">07</span>重点速记</h2>
-      <div class="grid g-2">
-        <div class="card cyan"><strong>分工一句话</strong><span>MCP = <b>怎么连</b>（底层协议、原子零件）；Skills = <b>怎么做</b>（上层编排、场景模块）</span></div>
-        <div class="card blue"><strong>何时做 Skill</strong><span>需要<b>反复教 AI / 提供特定材料 / 组合多个步骤</b>时</span></div>
-        <div class="card violet"><strong>核心优势</strong><span><b>持久化 + 模块化 + 复用</b>；Prompt 是口头吩咐，Skill 是员工手册</span></div>
-        <div class="card green"><strong>三层递进</strong><span>原子能力封装 → 逻辑编排组合 → 场景化智能应用，对应"零件 → 组件 → 助手"</span></div>
+      <h2><span class="num n7">07</span>使用技巧（9 条）</h2>
+
+      <h3>触发与选型</h3>
+      <div class="tips">
+        <div class="tip"><span class="tnum">1</span><div><b>使用精准触发词</b><span>「帮我画个图」→「生成一张架构图，用深色科技风」；「帮我提交代码」→「根据 git diff 生成 commit message」；「看看我的代码」→「对这个 PR 做一次 code review」。</span></div></div>
+        <div class="tip"><span class="tnum">2</span><div><b>直接引用 Skill 路径</b><span><code>@.codebuddy/skills/commit-message 根据当前 git diff 生成提交信息</code>，绕过关键词匹配，<b>100% 命中</b>，最可靠。</span></div></div>
+        <div class="tip"><span class="tnum">3</span><div><b>描述期望输出格式</b><span>「帮我做一次 code review，重点关注安全漏洞和性能问题，输出 Markdown 报告」，帮助 AI 选对 Skill。</span></div></div>
       </div>
-      <div class="callout green"><b>落地组合：</b>先用 MCP 把工具接进来，再用 Skill 把流程写清楚，最后交给用户<b>一句自然语言</b>触发。</div>
+
+      <h3>上下文管理</h3>
+      <div class="tips">
+        <div class="tip alt"><span class="tnum">4</span><div><b>引导按需加载 references</b><span><code>references/</code> 不会一次全加载，显式说「请参考 references/cloud-icons-guide.md，为架构图每个节点添加专业图标」。</span></div></div>
+        <div class="tip alt"><span class="tnum">5</span><div><b>分步骤交互，不要一次性倾倒</b><span>按 Workflow 逐轮推进：第一轮明确需求（遵循 Conventional Commits）→ 第二轮补上下文（scope 是 auth）→ 第三轮微调输出（body 补充 Breaking Change 影响）。</span></div></div>
+        <div class="tip alt"><span class="tnum">6</span><div><b>用 @attach 提供项目上下文</b><span><code>@src/api/routes.ts 参考这些路由定义，生成 API 文档</code>。</span></div></div>
+      </div>
+
+      <h3>质量控制与迭代</h3>
+      <div class="tips">
+        <div class="tip alt2"><span class="tnum">7</span><div><b>利用内置质量检查清单</b><span>「请对照 SKILL.md 中的质量检查清单，检查一遍输出是否合格」。</span></div></div>
+        <div class="tip alt2"><span class="tnum">8</span><div><b>提供反面示例（Few-shot Negative）</b><span>「不要什么」常比「要什么」更有效，如「不要白色背景、不要超过 15 个节点、不要用默认 Mermaid 主题」。</span></div></div>
+        <div class="tip alt2"><span class="tnum">9</span><div><b>迭代优化而非推倒重来</b><span>❌「架构图不好看，重新画」 → ✅「架构图整体不错，Redis 节点边框改红色，数据流箭头加标签」，保留好部分、只改不满意处。</span></div></div>
+      </div>
+      <div class="callout warn"><b>注意：</b>技巧 9 中的 ❌/✅ 仅用于对照示意；实际给 AI 的指令请直接写具体修改点。</div>
     </section>
 
-    <footer>基于《大语言模型基础知识 / AgentSkill》素材整理 · 配套 Markdown 版：AgentSkill 与 MCP 学习笔记.md</footer>
+    <!-- 08 -->
+    <section id="s8" class="s8">
+      <h2><span class="num n8">08</span>何时创建与四种创建方法</h2>
+      <div class="callout"><b>核心判断：</b>一项任务如果需要<b>反复教 AI、提供特定材料、或组合多个步骤</b>——就值得做成 Skill。</div>
+      <div class="grid g-3">
+        <div class="card cyan"><strong>重复解释</strong><span>反复向 AI 解释同一件事 → 打包成 Skill，一次创建、永久复用</span></div>
+        <div class="card blue"><strong>需要特定知识</strong><span>通用能力够但缺垂直知识 → 在 Skill 中放置知识材料</span></div>
+        <div class="card violet"><strong>多流程协同</strong><span>复杂任务需组合多个流程 → 多个 Skill 联用处理</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g5">创建方法</th><th class="g5">做法</th><th class="g5">适用场景</th></tr>
+          <tr><td><span class="tag tg-pink">1</span>把提示词做成 Skill</td><td>把反复使用的优质 Prompt 固化为 Skill 文件</td><td>重复解释、固定输出风格</td></tr>
+          <tr><td><span class="tag tg-pink">2</span>描述 SOP 创建 Skill</td><td>用自然语言写清步骤、条件判断与交付格式</td><td>标准作业流程、多步骤任务</td></tr>
+          <tr><td><span class="tag tg-pink">3</span>把对话做成 Skill</td><td>从一次成功的对话中提炼任务流程与要求</td><td>已跑通的最佳实践，沉淀复用</td></tr>
+          <tr><td><span class="tag tg-pink">4</span>脚本与参考文件</td><td>附带可执行脚本、模板与知识文档（scripts/、references/、assets/）</td><td>需要垂直知识或确定性处理能力</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section id="s9" class="s9">
+      <h2><span class="num n9">09</span>重点速记</h2>
+      <div class="grid g-2">
+        <div class="card cyan"><strong>分工一句话</strong><span>MCP = <b>怎么连</b>（底层协议、原子零件）；Skill = <b>怎么做</b>（上层编排、场景模块）；Prompt = <b>这次做什么</b>（一次性指令）</span></div>
+        <div class="card blue"><strong>Skill 的本质</strong><span>结构化文件夹 + 专家级决策路径，是用户意图与底层工具之间的<b>智能胶水层</b></span></div>
+        <div class="card violet"><strong>上下文消耗</strong><span>Skill <b>低</b>（渐进式披露）&lt; Tool <b>中</b>（定义 Token）&lt; Prompt <b>高</b>（每次完整提供）</span></div>
+        <div class="card orange"><strong>标准结构</strong><span><code>SKILL.md</code> 必需（YAML 元数据 + 指令），<code>scripts/</code> <code>references/</code> <code>assets/</code> 可选</span></div>
+        <div class="card green"><strong>设计心法</strong><span>像设计<b>微服务</b>一样设计 Skill：单一职责、稳定契约、幂等、可观测</span></div>
+        <div class="card red"><strong>触发最可靠方式</strong><span>直接 <code>@skill 路径</code>，配合精准触发词、输出格式与反面示例</span></div>
+      </div>
+      <div class="callout green"><b>落地组合：</b>先用 MCP 把工具接进来，再用 Skill 把流程与质检写清楚，最后用<b>一句自然语言</b>触发。</div>
+    </section>
+
+    <footer>基于《大语言模型基础知识 / AgentSkill》与《Skill技能》整理 · 配套 Markdown 版：AgentSkill 与 MCP 学习笔记.md</footer>
 
   </div>
 </body>
