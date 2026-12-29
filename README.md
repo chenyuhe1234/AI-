@@ -787,6 +787,7 @@ Transformer 的核心组件是自注意力机制（Self-Attention）。与 RNN �
 
 ```
 
+#### 大模型（会思考） + Agent（会执行） + Skill（懂方法） + Tools（能操作） → AI 真正完成业务工作
 
 
 
