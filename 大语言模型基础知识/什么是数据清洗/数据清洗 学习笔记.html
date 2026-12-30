@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据清洗 学习笔记</title>
+  <style>
+    :root {
+      --blue: #3b5bfd;
+      --blue-soft: #eef2ff;
+      --violet: #7c3aed;
+      --violet-soft: #f3efff;
+      --cyan: #0891b2;
+      --cyan-soft: #e6f8fc;
+      --green: #0ea56a;
+      --green-soft: #e8faf3;
+      --orange: #f97316;
+      --orange-soft: #fff4e8;
+      --red: #e5484d;
+      --red-soft: #fff0f0;
+      --pink: #e11d74;
+      --pink-soft: #ffeaf3;
+      --ink: #1b2436;
+      --muted: #5b677d;
+      --line: #e6ebf4;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 18px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: linear-gradient(160deg, #e6f7fb 0%, #f3f6ff 45%, #fff 100%);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    /* 顶部 */
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 20px; padding: 32px 36px 30px; color: #fff;
+      background: linear-gradient(120deg, #0e7490 0%, #2563eb 55%, #7c3aed 100%);
+      box-shadow: 0 18px 40px rgba(8,145,178,.2);
+      margin-bottom: 18px;
+    }
+    .hero::after {
+      content: ""; position: absolute;
+      width: 280px; height: 280px; right: -70px; top: -130px;
+      border-radius: 50%; background: rgba(255,255,255,.12);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .kicker {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+      font-size: 12px; font-weight: 650; letter-spacing: .05em; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 29px; font-weight: 750; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 14.5px; color: rgba(255,255,255,.92); }
+    .hero p b { color: #ffe68a; }
+
+    /* 主线流程条 */
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 14px 18px; margin-bottom: 18px;
+      border-radius: 14px; background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 4px 16px rgba(27,36,54,.04);
+    }
+    .flow-label { font-size: 12px; font-weight: 750; color: var(--muted); margin-right: 6px; }
+    .flow .chip { padding: 4px 11px; border-radius: 8px; color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .c1 { background: var(--blue); } .c2 { background: var(--cyan); }
+    .c3 { background: var(--violet); } .c4 { background: var(--orange); }
+    .c5 { background: var(--green); } .c6 { background: var(--pink); }
+    .arrow { color: #b6c0d4; font-weight: 700; }
+
+    /* 目录 */
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .toc a {
+      text-decoration: none; font-size: 13px; font-weight: 650;
+      padding: 6px 13px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--line); color: var(--muted);
+      transition: all .15s;
+    }
+    .toc a:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    /* 区块 */
+    section {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px 28px 28px; margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(27,36,54,.04);
+    }
+    h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 19px; font-weight: 750; }
+    .num {
+      flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 10px; color: #fff; font-size: 13px; font-weight: 750;
+    }
+    .n1 { background: var(--blue); box-shadow: 0 5px 12px rgba(59,91,253,.25); }
+    .n2 { background: var(--cyan); box-shadow: 0 5px 12px rgba(8,145,178,.25); }
+    .n3 { background: var(--violet); box-shadow: 0 5px 12px rgba(124,58,237,.25); }
+    .n4 { background: var(--orange); box-shadow: 0 5px 12px rgba(249,115,22,.25); }
+    .n5 { background: var(--green); box-shadow: 0 5px 12px rgba(14,165,106,.25); }
+    .n6 { background: var(--pink); box-shadow: 0 5px 12px rgba(225,29,116,.25); }
+    h3 {
+      margin: 24px 0 10px; padding-left: 10px;
+      border-left: 4px solid var(--blue);
+      font-size: 15.5px; font-weight: 750;
+    }
+    h3:first-of-type { margin-top: 4px; }
+    .s2 h3 { border-left-color: var(--cyan); }
+    .s3 h3 { border-left-color: var(--violet); }
+    .s4 h3 { border-left-color: var(--orange); }
+    .s5 h3 { border-left-color: var(--green); }
+    .s6 h3 { border-left-color: var(--pink); }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    b, strong { color: var(--ink); }
+    mark { background: linear-gradient(transparent 52%, #ffe27a 52%); color: var(--ink); font-weight: 700; padding: 0 2px; }
+    ul, ol { margin: 8px 0 0; padding-left: 22px; }
+    li { margin-bottom: 5px; }
+    code { background: #f1f5ff; color: #3148a8; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-family: "SFMono-Regular", Consolas, Menlo, monospace; }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 540px; }
+    th { text-align: left; padding: 9px 12px; color: #fff; background: var(--blue); font-weight: 700; white-space: nowrap; }
+    th.g2 { background: var(--cyan); } th.g3 { background: var(--violet); } th.g4 { background: var(--orange); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(even) td { background: #fafbff; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 700; white-space: nowrap; }
+
+    /* 重点提示 */
+    .callout {
+      margin: 12px 0; padding: 11px 15px; border-radius: 9px;
+      border-left: 4px solid var(--blue); background: var(--blue-soft);
+      font-size: 13.5px; color: #263c9c;
+    }
+    .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #8a4708; }
+    .callout.pink { border-left-color: var(--pink); background: var(--pink-soft); color: #9b124c; }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #0b6b48; }
+    .callout b { color: inherit; }
+    .callout p { margin: 0 0 6px; color: inherit; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* 卡片网格 */
+    .grid { display: grid; gap: 10px; margin: 10px 0; }
+    .g-2 { grid-template-columns: repeat(2, 1fr); }
+    .g-3 { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fbfcff; }
+    .card.blue { background: var(--blue-soft); border-color: #dbe3ff; }
+    .card.violet { background: var(--violet-soft); border-color: #e6ddff; }
+    .card.green { background: var(--green-soft); border-color: #c7f0df; }
+    .card.orange { background: var(--orange-soft); border-color: #ffe0c2; }
+    .card.cyan { background: var(--cyan-soft); border-color: #c5edf7; }
+    .card.red { background: var(--red-soft); border-color: #ffd6d8; }
+    .card strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .card span { color: var(--muted); font-size: 13px; }
+
+    /* 图表示意组件（纯 HTML/CSS，无外部依赖） */
+    .diagram { margin: 14px 0 16px; padding: 16px 18px 18px; border: 1px solid #dfe6f5; border-radius: 12px; background: #f8faff; }
+    .diag-title { font-size: 13px; font-weight: 750; color: var(--blue); margin-bottom: 12px; }
+    .frow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; }
+    .fcol { display: flex; flex-direction: column; gap: 7px; }
+    .fa { display: grid; place-items: center; color: var(--blue); font-weight: 800; font-size: 18px; min-width: 20px; padding: 0 2px; }
+    .fa.down { min-width: 0; height: 18px; }
+    .fb { flex: 1 1 140px; padding: 9px 12px; border-radius: 9px; border: 1px solid #dbe3ff; background: #fff; }
+    .fb .t { font-size: 13.5px; font-weight: 750; line-height: 1.45; }
+    .fb .s { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+    .fb.b-blue { border-color: #c7d4ff; background: var(--blue-soft); } .fb.b-blue .t { color: var(--blue); }
+    .fb.b-cyan { border-color: #bde8f4; background: var(--cyan-soft); } .fb.b-cyan .t { color: var(--cyan); }
+    .fb.b-violet { border-color: #ded2ff; background: var(--violet-soft); } .fb.b-violet .t { color: var(--violet); }
+    .fb.b-orange { border-color: #ffddbe; background: var(--orange-soft); } .fb.b-orange .t { color: #c2570a; }
+    .fb.b-green { border-color: #bfe9d7; background: var(--green-soft); } .fb.b-green .t { color: var(--green); }
+    .fb.b-red { border-color: #ffd0d2; background: var(--red-soft); } .fb.b-red .t { color: var(--red); }
+    .cond { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; margin-bottom: 5px; color: #fff; }
+    .cond.ok { background: var(--green); } .cond.fail { background: var(--red); } .cond.q { background: var(--violet); }
+    .branch { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .branch > .fb { flex: 1 1 200px; }
+    .qbox { padding: 10px 13px; border-radius: 9px; background: #e9eef9; border: 1px solid #d5def0; font-size: 13px; font-weight: 750; color: #2f4270; }
+    .tree { display: flex; flex-direction: column; gap: 7px; }
+    .tree-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+    .tree-row > .fb { flex: 1 1 190px; }
+    .stage { flex: 1 1 120px; padding: 9px 11px; border-radius: 9px; background: #fff; border: 1px solid var(--line); }
+    .stage .st { font-size: 12.5px; font-weight: 750; color: var(--blue); margin-bottom: 3px; }
+    .stage .sd { font-size: 12px; color: var(--muted); }
+    .formula { display: inline-block; padding: 8px 16px; border-radius: 10px; background: linear-gradient(120deg, var(--blue), var(--violet)); color: #fff; font-size: 14.5px; font-weight: 750; margin: 6px 0 10px; }
+
+    /* 代码 */
+    pre {
+      margin: 10px 0 14px; padding: 13px 15px; border-radius: 10px;
+      background: #1e2740; color: #e8edff; font-size: 12.5px; line-height: 1.65;
+      overflow-x: auto; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    pre .cm { color: #8fa3c8; }
+    pre .kw { color: #ffd580; }
+    pre .st { color: #a7e8bd; }
+    .code-label { font-size: 12px; font-weight: 750; color: var(--muted); margin: 12px 0 -6px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
+
+    @media (max-width: 680px) {
+      body { padding: 18px 12px 40px; }
+      .hero { padding: 24px 20px; }
+      .hero h1 { font-size: 23px; }
+      section { padding: 18px 16px 20px; }
+      .g-2, .g-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="kicker">AI 学习笔记 · 数据清洗专题</span>
+        <h1>数据清洗：是什么、为什么、常用手段</h1>
+        <p>通过识别并处理脏数据（缺失、重复、异常、格式不统一、逻辑矛盾、噪声），把「原始数据」变成「可信数据」。<b>数据质量差，后面做的模型、报表全都会出问题。</b></p>
+      </div>
+    </header>
+
+    <div class="flow">
+      <span class="flow-label">清洗主线</span>
+      <span class="chip c1">明确目标</span><span class="arrow">→</span>
+      <span class="chip c2">数据探查</span><span class="arrow">→</span>
+      <span class="chip c3">制定规则</span><span class="arrow">→</span>
+      <span class="chip c4">执行清洗</span><span class="arrow">→</span>
+      <span class="chip c5">校验验证</span><span class="arrow">→</span>
+      <span class="chip c6">输出留痕</span>
+    </div>
+
+    <nav class="toc">
+      <a href="#s1">01 是什么</a>
+      <a href="#s2">02 为什么</a>
+      <a href="#s3">03 六步流程</a>
+      <a href="#s4">04 常用手段</a>
+      <a href="#s5">05 工具与代码</a>
+      <a href="#s6">06 FAPM 串联</a>
+      <a href="#s7">07 速记与追问</a>
+    </nav>
+
+    <!-- 第一章 -->
+    <section class="s1" id="s1">
+      <h2><span class="num n1">01</span>什么是数据清洗</h2>
+
+      <h3>1.1 定义与定位</h3>
+      <p><b>定义</b>：对原始数据进行<b>检测、识别和处理</b>，去掉或修正噪声、缺失、重复、异常、不一致等问题，使其满足分析或建模要求的过程。</p>
+      <div class="diagram">
+        <div class="diag-title">图 1｜数据清洗在数据流中的位置</div>
+        <div class="frow">
+          <div class="fb"><div class="t">数据源</div><div class="s">业务库 · 日志 · 表单 · 第三方</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">采集与接入</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-blue"><div class="t">数据清洗</div><div class="s">检测 · 修正 · 校验 · 留痕</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-green"><div class="t">可信数据资产</div><div class="s">版本化 · 可追溯</div></div>
+          <div class="fa">→</div>
+          <div class="fb"><div class="t">下游消费</div><div class="s">报表 BI · 模型训练 · 风控推荐 · 合规审计</div></div>
+        </div>
+        <div class="callout" style="margin-bottom:0"><b>质量问题回流：</b>清洗发现的问题应推动上游整改，而不是每次都在下游兜底。</div>
+      </div>
+      <div class="callout"><b>一句话：</b>清洗不是「删掉难看的数据」，而是<b>在数据进入下游之前建立一道可验证的质量闸门</b>。</div>
+
+      <h3>1.2 六大类「脏数据」画像</h3>
+      <div class="diagram">
+        <div class="diag-title">图 2｜常见脏数据六大类</div>
+        <div class="grid g-3">
+          <div class="card blue"><strong>① 缺失值 Missing</strong><span>空值、NULL、占位符 "-" / "N/A"</span></div>
+          <div class="card cyan"><strong>② 重复值 Duplicate</strong><span>同一记录出现多次</span></div>
+          <div class="card orange"><strong>③ 异常值 Outlier</strong><span>超出合理范围的极端值</span></div>
+          <div class="card violet"><strong>④ 格式不一致 Format</strong><span>2026/12/30 vs 20261230</span></div>
+          <div class="card red"><strong>⑤ 逻辑矛盾 Conflict</strong><span>出生日期晚于入职日期</span></div>
+          <div class="card green"><strong>⑥ 噪声 / 错误 Noise</strong><span>拼写错误、乱码、多余空格</span></div>
+        </div>
+      </div>
+
+      <h3>1.3 数据质量六个维度</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>维度</th><th>含义</th><th>脏数据例子</th></tr>
+          <tr><td>完整性 Completeness</td><td>该有的字段有没有值</td><td>手机号为空</td></tr>
+          <tr><td>准确性 Accuracy</td><td>值是否真实正确</td><td>年龄填了 200</td></tr>
+          <tr><td>一致性 Consistency</td><td>同一含义表达是否统一</td><td>性别「男 / 1 / M」混用</td></tr>
+          <tr><td>唯一性 Uniqueness</td><td>是否重复</td><td>同一订单两条记录</td></tr>
+          <tr><td>及时性 Timeliness</td><td>是否过期</td><td>3 年前的价格</td></tr>
+          <tr><td>有效性 Validity</td><td>是否符合规则</td><td>身份证位数不对</td></tr>
+        </table>
+      </div>
+      <div class="callout green"><b>脏数据 ↔ 质量维度速查：</b>缺失值损<strong>完整性</strong>；重复值损<strong>唯一性</strong>；异常值损<strong>准确性</strong>；格式不一致损<strong>一致性</strong>；逻辑矛盾损<strong>有效性 / 准确性</strong>；过期数据损<strong>及时性</strong>。</div>
+    </section>
+
+    <!-- 第二章 -->
+    <section class="s2" id="s2">
+      <h2><span class="num n2">02</span>为什么要进行数据清洗（价值与代价）</h2>
+
+      <h3>2.1 四个价值</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g2">价值</th><th class="g2">说明</th></tr>
+          <tr><td>提升数据质量</td><td>让数据可比较、可统计，避免分析时得出错误结论</td></tr>
+          <tr><td>保证下游可用</td><td>报表、模型、风控、推荐等所有下游都依赖干净数据</td></tr>
+          <tr><td>降低维护成本</td><td>问题数据留在库里会不断引发 Bug 和误解，越早清理代价越低</td></tr>
+          <tr><td>满足合规</td><td>金融、医疗等行业对数据质量与可追溯性有明确要求</td></tr>
+        </table>
+      </div>
+
+      <div class="diagram">
+        <div class="diag-title">图 3｜「垃圾进，垃圾出」的传导链</div>
+        <div class="frow">
+          <div class="fb b-red"><div class="t">脏数据</div><div class="s">缺失 / 重复 / 异常 / 矛盾</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-orange"><div class="t">统计失真</div><div class="s">均值被极值拉偏、重复记录虚增</div></div>
+          <div class="fa">→</div>
+          <div class="fb"><div class="t">下游错误</div><div class="s">报表误判 · 模型偏移 · 风控漏判 · 推荐错配</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-red"><div class="t">决策损失</div><div class="s">业务误判 · 资损 · 合规风险</div></div>
+        </div>
+        <div class="callout green" style="margin-bottom:0"><b>阻断方式：</b>在入口设置<b>「清洗 + 验证闸门」</b>，让脏数据无法进入下游。</div>
+      </div>
+
+      <h3>2.2 五个代价（必须讲）</h3>
+      <div class="grid g-2">
+        <div class="card orange"><strong>人力成本高</strong><span>脏数据往往占数据工作量的 <b>60%~80%</b></span></div>
+        <div class="card red"><strong>误删风险</strong><span>清洗可能误删有效数据，必须<b>保留原始副本、可回溯</b></span></div>
+        <div class="card violet"><strong>口径依赖业务</strong><span>什么是「异常」、缺失怎么补，必须和业务方确认，<b>不能凭主观判断</b></span></div>
+        <div class="card cyan"><strong>过清洗会丢信息</strong><span>异常值一律删掉，可能删掉真实但罕见的情况（如大额交易）</span></div>
+      </div>
+      <div class="callout warn"><b>第五个代价 · 时效性：</b>上游一旦改变，清洗规则需要重新维护。</div>
+
+      <h3>2.3 边界提醒：不必一上来就重清洗</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>场景</th><th>建议力度</th></tr>
+          <tr><td>一次性探索分析、样本已确认干净</td><td>轻量探查 + 少量标准化即可</td></tr>
+          <tr><td>正式报表 / 模型训练 / 跨系统同步</td><td>完整六步流程 + 规则文档 + 验证留痕</td></tr>
+          <tr><td>金融、医疗、权限等强合规场景</td><td>清洗前置为硬闸门，失败短路 + 全量审计</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第三章 -->
+    <section class="s3" id="s3">
+      <h2><span class="num n3">03</span>标准流程：怎么系统地做</h2>
+      <div class="diagram">
+        <div class="diag-title">图 4｜数据清洗六步闭环</div>
+        <div class="frow">
+          <div class="stage"><div class="st">① 明确目标与口径</div><div class="sd">和业务确认「要什么数据、什么算脏」</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">② 数据探查</div><div class="sd">抽样看结构、分布、缺失率、重复率</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">③ 制定清洗规则</div><div class="sd">每类问题定策略：删 / 补 / 改 / 标记</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">④ 执行清洗</div><div class="sd">逐项处理，保留原始数据</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">⑤ 校验与验证</div><div class="sd">规则校验 + 抽样复核 + 指标对比</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">⑥ 输出与留痕</div><div class="sd">清洗后数据 + 日志 + 原始备份</div></div>
+        </div>
+        <div class="callout warn" style="margin-bottom:0"><b>迭代回路：</b>⑤ 校验不达标 → 回到 <b>② 调整规则</b>，直到质量达标。</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>步骤</th><th>做什么</th><th>关键产出</th></tr>
+          <tr><td>① 明确目标</td><td>问业务：分析目标是什么？字段口径？可接受的数据损失？</td><td>清洗需求清单</td></tr>
+          <tr><td>② 数据探查</td><td>统计缺失率、重复率、分布、类型、异常值、字段相关性</td><td>数据质量报告</td></tr>
+          <tr><td>③ 制定规则</td><td>每类问题确定「删 / 补 / 改 / 标记」策略，明确阈值</td><td>清洗规则文档</td></tr>
+          <tr><td>④ 执行清洗</td><td>按规则逐项处理，注意<b>保留原始数据</b></td><td>清洗后数据集</td></tr>
+          <tr><td>⑤ 校验验证</td><td>规则校验、抽样人工复核、清洗前后指标对比</td><td>验证报告</td></tr>
+          <tr><td>⑥ 输出留痕</td><td>输出版本化数据 + 清洗日志（改了什么、为什么）</td><td>可追溯的数据资产</td></tr>
+        </table>
+      </div>
+      <div class="callout pink"><b>一句话：</b><b>先探查后动手，先定规则再清洗，清洗完必须验证和留痕——不要一开始就写代码删数据。</b></div>
+    </section>
+
+    <!-- 第四章 -->
+    <section class="s4" id="s4">
+      <h2><span class="num n4">04</span>常用手段：按脏数据类型逐一处理</h2>
+
+      <h3>4.1 缺失值处理</h3>
+      <div class="diagram">
+        <div class="diag-title">图 5｜缺失值处理决策树</div>
+        <div class="tree">
+          <div class="qbox">字段出现缺失 → 缺失本身有业务含义吗？（如「未填写」「未授权」）</div>
+          <div class="fa down">↓</div>
+          <div class="branch">
+            <div class="fb b-green"><span class="cond ok">是</span><div class="t">标记不填充</div><div class="s">保留 NULL + 加标记列</div></div>
+            <div class="fb b-violet"><span class="cond q">否 → 看缺失率</span><div class="t">按缺失率分流</div><div class="s">&gt;50% 建议弃字段；&lt;5% 删除；5%~50% 看类型</div></div>
+          </div>
+          <div class="fa down">↓</div>
+          <div class="tree-row">
+            <div class="fb b-cyan"><div class="t">时间序列</div><div class="s">前后值填充 ffill / bfill</div></div>
+            <div class="fb b-orange"><div class="t">类别字段</div><div class="s">固定值「未知」/ 众数填充</div></div>
+            <div class="fb b-blue"><div class="t">数值字段</div><div class="s">中位数填充；关键字段用模型预测</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>方法</th><th>做法</th><th>适用场景</th><th>代价</th></tr>
+          <tr><td>删除</td><td>删除整行 / 整列</td><td>缺失极少（&lt;5%）或该字段无关紧要</td><td>会丢信息，样本变少</td></tr>
+          <tr><td>均值 / 中位数 / 众数填充</td><td>用统计量填补</td><td>数值型 / 类别型简单场景</td><td>会低估方差，扭曲分布</td></tr>
+          <tr><td>固定值填充</td><td>填「未知」/ 0</td><td>类别字段</td><td>引入人为偏差</td></tr>
+          <tr><td>前后值填充 ffill / bfill</td><td>用相邻值补</td><td>时间序列</td><td>只适合有趋势的数据</td></tr>
+          <tr><td>模型预测填充</td><td>用回归 / KNN 预测</td><td>关键字段、缺失较多</td><td>计算成本高，可能引入模型偏差</td></tr>
+          <tr><td>标记不填充</td><td>保留 NULL + 加标记列</td><td>缺失本身有业务含义</td><td>下游需处理 NULL</td></tr>
+        </table>
+      </div>
+
+      <h3>4.2 重复值处理</h3>
+      <div class="diagram">
+        <div class="diag-title">图 6｜重复判定与去重路径</div>
+        <div class="fcol">
+          <div class="qbox">检测重复 → 判断重复类型</div>
+          <div class="branch" style="margin-top:0">
+            <div class="fb b-green"><span class="cond ok">完全重复</span><div class="t">全字段相同</div><div class="s">直接去重</div></div>
+            <div class="fb b-blue"><span class="cond q">业务重复</span><div class="t">手机号+姓名相同但时间不同</div><div class="s">按业务主键去重，保留最新 / 最完整 / 优先级最高</div></div>
+            <div class="fb b-orange"><span class="cond fail">模糊重复</span><div class="t">「张三」 vs 「张 三」</div><div class="s">先标准化空格 / 大小写 / 全半角 → 编辑距离或相似度匹配 → 去重</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>方法</th><th>说明</th></tr>
+          <tr><td>完全去重</td><td><code>drop_duplicates()</code> 按全字段</td></tr>
+          <tr><td>主键去重</td><td>按业务主键（订单号、用户 ID）保留一条</td></tr>
+          <tr><td>保留策略</td><td>保留最新、保留最完整、保留优先级最高</td></tr>
+          <tr><td>模糊匹配去重</td><td>标准化空格 / 大小写后用编辑距离、相似度去重</td></tr>
+        </table>
+      </div>
+      <div class="callout"><b>关键顺序：</b><b>先标准化，再去重</b>——否则「张 三」和「张三」会被当成两条有效记录。</div>
+
+      <h3>4.3 异常值处理</h3>
+      <div class="diagram">
+        <div class="diag-title">图 7｜异常值检测方法选择与处置</div>
+        <div class="fcol">
+          <div class="qbox">数值分布探查 → 有明确业务边界？（如年龄 0~150、折扣 0~1）</div>
+          <div class="branch" style="margin-top:0">
+            <div class="fb b-green"><span class="cond ok">是</span><div class="t">业务规则法（首选）</div></div>
+            <div class="fb b-violet"><span class="cond q">否 → 看分布</span><div class="t">近似正态</div><div class="s">3σ 法则 / Z-score</div></div>
+            <div class="fb b-blue"><span class="cond q">否 → 看分布</span><div class="t">偏态分布</div><div class="s">箱线图 IQR 法（最常用）</div></div>
+            <div class="fb b-orange"><span class="cond q">否 → 看分布</span><div class="t">高维 / 复杂分布</div><div class="s">孤立森林 / DBSCAN</div></div>
+          </div>
+          <div class="fa down">↓</div>
+          <div class="fb b-red"><div class="t">处置（不是一律删）</div><div class="s">删除 / 截断（盖帽）/ 替换为均值 / 单独标记 / 保留并转交业务确认</div></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>方法</th><th>判定逻辑</th><th>适用</th></tr>
+          <tr><td>业务规则法</td><td>年龄必须在 0~150</td><td>有明确业务边界的字段</td></tr>
+          <tr><td>3σ 法则</td><td>超出 <code>均值 ± 3×标准差</code></td><td>近似正态分布的数值</td></tr>
+          <tr><td>箱线图 IQR 法</td><td>超出 <code>Q1 - 1.5×IQR</code> 或 <code>Q3 + 1.5×IQR</code></td><td>偏态分布，最常用</td></tr>
+          <tr><td>Z-score / 修正 Z-score</td><td>标准化后超阈值</td><td>中等规模数值</td></tr>
+          <tr><td>孤立森林 / DBSCAN</td><td>机器学习检测离群点</td><td>高维、复杂分布</td></tr>
+        </table>
+      </div>
+      <div class="callout pink"><b>⚠️ 重要铁律：</b><b>异常值 ≠ 错误值</b>。大额交易、节假日暴增可能是<b>真实业务</b>，直接删掉会丢关键信息——<b>要结合业务判断</b>。</div>
+
+      <h3>4.4 格式标准化、逻辑一致性与噪声清洗</h3>
+      <div class="diagram">
+        <div class="diag-title">图 8｜标准化 → 规则校验 → 留痕的处理流水线</div>
+        <div class="frow">
+          <div class="fb"><div class="t">原始字段</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">格式标准化</div><div class="s">日期 / 单位 / 编码 / 空格</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-green"><div class="t">逻辑一致性校验</div><div class="s">时序 / 数值 / 关联 / 枚举 / 范围</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-orange"><div class="t">不通过？</div><div class="s">修正 / 置空 / 标记 / 转人工</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-blue"><div class="t">可信数据 + 留痕</div><div class="s">清洗日志 + 原始副本</div></div>
+        </div>
+      </div>
+      <div class="grid g-2">
+        <div class="card cyan">
+          <strong>格式与标准化</strong>
+          <span>日期统一 <code>yyyy-MM-dd</code>；单位统一（元/万元）；全角转半角、大小写统一；<code>trim</code> 去空格与乱码；手机号正则提取 11 位；地区名映射标准行政区划</span>
+        </div>
+        <div class="card green">
+          <strong>噪声 / 错误</strong>
+          <span>正则清洗、去除乱码、统一字符编码、拼写纠错；<b>始终保留原始副本</b></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g4">逻辑规则类型</th><th class="g4">例子</th></tr>
+          <tr><td>时序逻辑</td><td>出生日期 &lt; 入职日期 &lt; 离职日期</td></tr>
+          <tr><td>数值逻辑</td><td>金额 = 单价 × 数量</td></tr>
+          <tr><td>关联逻辑</td><td>订单必须有对应客户</td></tr>
+          <tr><td>枚举合法</td><td>状态只能是 0 / 1 / 2</td></tr>
+          <tr><td>范围约束</td><td>折扣率在 0~1 之间</td></tr>
+        </table>
+      </div>
+      <p>发现矛盾后的<b>处理方法</b>：修正 / 置空 / 标记 / 转人工。</p>
+
+      <h3>4.5 清洗策略对比总表</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>问题类型</th><th>首选方法</th><th>次选方法</th><th>注意点</th></tr>
+          <tr><td>缺失值</td><td>少量→删除；大量→中位数 / 模型填充</td><td>标记保留</td><td>缺失率 &gt;50% 建议弃字段</td></tr>
+          <tr><td>重复值</td><td>主键去重 + 保留最新</td><td>模糊去重</td><td><b>先标准化再去重</b></td></tr>
+          <tr><td>异常值</td><td>IQR 箱线图法 / 业务规则</td><td>孤立森林</td><td><b>异常 ≠ 错误，先确认业务</b></td></tr>
+          <tr><td>格式</td><td>统一标准化</td><td>正则提取</td><td>建字段标准字典</td></tr>
+          <tr><td>逻辑矛盾</td><td>规则校验修正</td><td>标记转人工</td><td>规则要落文档</td></tr>
+          <tr><td>噪声</td><td>正则清洗、去乱码</td><td>拼写纠错</td><td>保留原始副本</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第五章 -->
+    <section class="s5" id="s5">
+      <h2><span class="num n5">05</span>工具与代码示例</h2>
+      <p class="code-label">Pandas 常用清洗代码（教学示意，覆盖六类问题）</p>
+      <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.read_csv(<span class="st">"raw.csv"</span>)
+raw_backup = df.copy()                      <span class="cm"># 0. 保留原始副本，保证可回溯</span>
+
+<span class="cm"># 1. 标准化：去空格 + 统一大小写 + 日期格式</span>
+df[<span class="st">"name"</span>] = df[<span class="st">"name"</span>].str.strip().str.lower()
+df[<span class="st">"date"</span>] = pd.to_datetime(df[<span class="st">"date"</span>], format=<span class="st">"%Y-%m-%d"</span>, errors=<span class="st">"coerce"</span>)
+
+<span class="cm"># 2. 缺失值：数值用中位数填，类别填"未知"</span>
+df[<span class="st">"age"</span>] = df[<span class="st">"age"</span>].fillna(df[<span class="st">"age"</span>].median())
+df[<span class="st">"city"</span>] = df[<span class="st">"city"</span>].fillna(<span class="st">"未知"</span>)
+
+<span class="cm"># 3. 去重：按业务主键保留最新一条</span>
+df = df.sort_values(<span class="st">"update_time"</span>).drop_duplicates(subset=[<span class="st">"user_id"</span>], keep=<span class="st">"last"</span>)
+
+<span class="cm"># 4. 异常值：IQR 法截断（盖帽，而非直接删除）</span>
+q1, q3 = df[<span class="st">"amount"</span>].quantile([<span class="st">0.25</span>, <span class="st">0.75</span>])
+iqr = q3 - q1
+df[<span class="st">"amount"</span>] = df[<span class="st">"amount"</span>].clip(q1 - <span class="st">1.5</span> * iqr, q3 + <span class="st">1.5</span> * iqr)
+
+<span class="cm"># 5. 逻辑校验：出生日期不能晚于入职日期</span>
+bad = df[<span class="st">"birth"</span>] &gt; df[<span class="st">"hire_date"</span>]
+df.loc[bad, <span class="st">"birth"</span>] = pd.NaT
+
+<span class="cm"># 6. 校验与留痕：保存清洗后数据与变更统计</span>
+print(<span class="st">"清洗前后行数："</span>, len(raw_backup), <span class="st">"→"</span>, len(df))
+df.to_csv(<span class="st">"clean.csv"</span>, index=<span class="kw">False</span>)</pre>
+      <p class="code-label">典型 DataFrame 清洗链路</p>
+      <pre>raw → 探查 info() / isnull().sum() / describe()
+    → 标准化 strip / 大小写 / 类型转换
+    → 缺失处理 fillna / dropna
+    → 去重 drop_duplicates
+    → 异常处理 clip / 替换
+    → 逻辑校验 修正
+    → 验证 &amp; 输出（附日志与原始备份）</pre>
+      <div class="callout"><b>常用工具：</b>Pandas（<code>fillna</code> / <code>drop_duplicates</code> / <code>clip</code> / 正则）、SQL、OpenRefine；大规模场景用 Spark，工程化落地用 ETL / DAG 调度 + 数据质量监控。</div>
+    </section>
+
+    <!-- 第六章 -->
+    <section class="s6" id="s6">
+      <h2><span class="num n6">06</span>与 FAPM 项目的串联</h2>
+      <p>FAPM 是权限管控平台，<b>用户授权模块的参数校验本质上就是「脏数据校验」</b>：</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>场景</th><th>脏数据问题</th><th>清洗 / 校验思路</th></tr>
+          <tr><td>批量授权导入</td><td>角色不存在、账号重复、维度成员非法</td><td>走 <code>HandlerChainTest</code> 校验链，<b>先校验后落库</b></td></tr>
+          <tr><td>公服平台同步数据</td><td>同步来的用户 / 角色数据可能重复或失效</td><td>消费端用 <code>biz_id</code> 唯一索引幂等，防止重复</td></tr>
+          <tr><td>审计日志</td><td>授权记录可能缺失操作人 / 时间</td><td>落库前<b>必填校验</b>，失败不入库</td></tr>
+          <tr><td>参数标准化</td><td>角色名带空格、大小写不一致</td><td>落库前 <code>trim</code> + 统一格式</td></tr>
+        </table>
+      </div>
+
+      <div class="diagram">
+        <div class="diag-title">图 9｜授权请求的清洗闸门（与 Harness 的「校验前置」同一思想）</div>
+        <div class="fcol">
+          <div class="fb b-blue"><div class="t">原始授权请求</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-cyan"><div class="t">参数标准化</div><div class="s">trim / 大小写 / 格式统一 ≈ 格式清洗</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-green"><div class="t">HandlerChainTest 校验</div><div class="s">角色 / SOD / 账号 / 维度成员 ≈ 逻辑一致性校验</div></div>
+          <div class="branch" style="margin-top:0">
+            <div class="fb b-red"><span class="cond fail">不通过</span><div class="t">短路拒绝 + 告警</div><div class="s">错误回灌，拒绝落库</div></div>
+            <div class="fb b-green"><span class="cond ok">全部通过</span><div class="t">落库 + 本地消息表（幂等）</div><div class="s">≈ 去重留痕</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout pink"><b>面试话术：</b>「数据清洗的本质是<b>识别问题 + 按规则处理 + 验证留痕</b>。我 FAPM 的用户授权模块里，批量授权的参数校验其实就是清洗思想——先标准化参数，再走 <code>HandlerChainTest</code> 校验角色 / SOD / 账号 / 维度成员，全部通过才落库，消费端用 <code>biz_id</code> 唯一索引做幂等去重。核心原则一样：<b>脏数据不能直接落库，必须校验前置</b>。」</div>
+      <div class="callout"><b>与前一份笔记的衔接：</b>在 Harness Engineering 里，这一步属于 <b>Constraints（约束）+ Verification（验证）</b> 的确定性校验层——<b>能用规则拦住的脏数据，绝不交给下游模型或报表去「猜」</b>。</div>
+    </section>
+
+    <!-- 第七章 -->
+    <section id="s7">
+      <h2><span class="num n2">07</span>速记表 · 延伸追问</h2>
+      <h3>7.1 速记表</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>考点</th><th>一句话</th></tr>
+          <tr><td>数据清洗是什么</td><td>识别并处理脏数据，把原始数据变成可信数据</td></tr>
+          <tr><td>六大脏数据</td><td><b>缺失、重复、异常、格式不一致、逻辑矛盾、噪声</b></td></tr>
+          <tr><td>六个质量维度</td><td><b>完整性、准确性、一致性、唯一性、及时性、有效性</b></td></tr>
+          <tr><td>为什么做</td><td>下游可用性 + 决策正确性 + 降低维护成本 + 合规；代价是 60%~80% 工作量与误删风险</td></tr>
+          <tr><td>六步流程</td><td><b>明确目标 → 数据探查 → 定规则 → 执行清洗 → 校验验证 → 输出留痕</b></td></tr>
+          <tr><td>缺失值首选</td><td>少量删除、大量中位数 / 模型填充、关键字段标记保留</td></tr>
+          <tr><td>异常值首选</td><td><b>IQR 箱线图法 / 业务规则法</b>，注意<b>异常 ≠ 错误</b></td></tr>
+          <tr><td>去重关键</td><td><b>先标准化，再按业务主键保留最新 / 最完整</b></td></tr>
+          <tr><td>最大坑</td><td>直接删异常值丢业务信息；不验证不留痕无法回溯</td></tr>
+          <tr><td>工具</td><td>Pandas（<code>fillna</code> / <code>drop_duplicates</code> / <code>clip</code> / 正则）、SQL、OpenRefine</td></tr>
+          <tr><td>一句话</td><td><b>先探查后动手，先定规则再清洗，清洗完必验证留痕</b></td></tr>
+        </table>
+      </div>
+      <h3>7.2 延伸追问（下一步可深挖）</h3>
+      <ol>
+        <li><b>数据探查（Profiling）具体怎么做</b>（缺失率、分布、相关性、类型检查）；</li>
+        <li><b>异常值检测的算法对比</b>（IQR vs 3σ vs 孤立森林 vs DBSCAN）；</li>
+        <li><b>缺失值填充的模型方法</b>（KNN、回归、MICE 多重插补）；</li>
+        <li><b>数据清洗的工程化落地</b>（规则引擎、ETL 流程、DAG 调度、数据质量监控）；</li>
+        <li><b>大数据场景清洗</b>（Spark 清洗流程、分区分桶优化）；</li>
+        <li><b>数据质量监控与告警</b>（清洗规则自动化、异常指标监控、血缘追踪）。</li>
+      </ol>
+    </section>
+
+    <footer>基于素材《什么是【数据清洗】》整合优化 · 配套 Markdown 版：数据清洗 学习笔记.md</footer>
+
+  </div>
+</body>
+</html>
