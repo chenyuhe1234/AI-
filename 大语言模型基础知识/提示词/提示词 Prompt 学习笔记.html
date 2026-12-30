@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提示词 Prompt 学习笔记</title>
+  <style>
+    :root {
+      --blue: #3b5bfd;
+      --blue-soft: #eef2ff;
+      --violet: #7c3aed;
+      --violet-soft: #f3efff;
+      --cyan: #0891b2;
+      --cyan-soft: #e6f8fc;
+      --green: #0ea56a;
+      --green-soft: #e8faf3;
+      --orange: #f97316;
+      --orange-soft: #fff4e8;
+      --red: #e5484d;
+      --red-soft: #fff0f0;
+      --pink: #e11d74;
+      --pink-soft: #ffeaf3;
+      --ink: #1b2436;
+      --muted: #5b677d;
+      --line: #e6ebf4;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 18px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: linear-gradient(160deg, #eef2ff 0%, #f6f3ff 45%, #fff 100%);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    /* 顶部 */
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 20px; padding: 32px 36px 30px; color: #fff;
+      background: linear-gradient(120deg, #2563eb 0%, #4f46e5 55%, #9333ea 100%);
+      box-shadow: 0 18px 40px rgba(79,70,229,.2);
+      margin-bottom: 18px;
+    }
+    .hero::after {
+      content: ""; position: absolute;
+      width: 280px; height: 280px; right: -70px; top: -130px;
+      border-radius: 50%; background: rgba(255,255,255,.12);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .kicker {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+      font-size: 12px; font-weight: 650; letter-spacing: .05em; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 29px; font-weight: 750; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 14.5px; color: rgba(255,255,255,.92); }
+    .hero p b { color: #ffe68a; }
+
+    /* 主线流程条 */
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 14px 18px; margin-bottom: 18px;
+      border-radius: 14px; background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 4px 16px rgba(27,36,54,.04);
+    }
+    .flow-label { font-size: 12px; font-weight: 750; color: var(--muted); margin-right: 6px; }
+    .flow .chip { padding: 4px 11px; border-radius: 8px; color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .c1 { background: var(--blue); } .c2 { background: var(--cyan); }
+    .c3 { background: var(--violet); } .c4 { background: var(--orange); }
+    .c5 { background: var(--green); } .c6 { background: var(--pink); }
+    .arrow { color: #b6c0d4; font-weight: 700; }
+
+    /* 目录 */
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .toc a {
+      text-decoration: none; font-size: 13px; font-weight: 650;
+      padding: 6px 13px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--line); color: var(--muted);
+      transition: all .15s;
+    }
+    .toc a:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    /* 区块 */
+    section {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px 28px 28px; margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(27,36,54,.04);
+    }
+    h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 19px; font-weight: 750; }
+    .num {
+      flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 10px; color: #fff; font-size: 13px; font-weight: 750;
+    }
+    .n1 { background: var(--blue); box-shadow: 0 5px 12px rgba(59,91,253,.25); }
+    .n2 { background: var(--cyan); box-shadow: 0 5px 12px rgba(8,145,178,.25); }
+    .n3 { background: var(--violet); box-shadow: 0 5px 12px rgba(124,58,237,.25); }
+    .n4 { background: var(--orange); box-shadow: 0 5px 12px rgba(249,115,22,.25); }
+    .n5 { background: var(--green); box-shadow: 0 5px 12px rgba(14,165,106,.25); }
+    .n6 { background: var(--pink); box-shadow: 0 5px 12px rgba(225,29,116,.25); }
+    h3 {
+      margin: 24px 0 10px; padding-left: 10px;
+      border-left: 4px solid var(--blue);
+      font-size: 15.5px; font-weight: 750;
+    }
+    h3:first-of-type { margin-top: 4px; }
+    .s2 h3 { border-left-color: var(--cyan); }
+    .s3 h3 { border-left-color: var(--violet); }
+    .s4 h3 { border-left-color: var(--orange); }
+    .s5 h3 { border-left-color: var(--green); }
+    .s6 h3 { border-left-color: var(--pink); }
+    h4 { margin: 18px 0 6px; font-size: 14px; font-weight: 750; color: #2c3d63; }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    b, strong { color: var(--ink); }
+    mark { background: linear-gradient(transparent 52%, #ffe27a 52%); color: var(--ink); font-weight: 700; padding: 0 2px; }
+    ul, ol { margin: 8px 0 0; padding-left: 22px; }
+    li { margin-bottom: 5px; }
+    code { background: #f1f5ff; color: #3148a8; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-family: "SFMono-Regular", Consolas, Menlo, monospace; }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 540px; }
+    th { text-align: left; padding: 9px 12px; color: #fff; background: var(--blue); font-weight: 700; white-space: nowrap; }
+    th.g2 { background: var(--cyan); } th.g3 { background: var(--violet); } th.g4 { background: var(--orange); }
+    th.g5 { background: var(--green); } th.g6 { background: var(--pink); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(even) td { background: #fafbff; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 700; white-space: nowrap; }
+
+    /* 重点提示 */
+    .callout {
+      margin: 12px 0; padding: 11px 15px; border-radius: 9px;
+      border-left: 4px solid var(--blue); background: var(--blue-soft);
+      font-size: 13.5px; color: #263c9c;
+    }
+    .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #8a4708; }
+    .callout.pink { border-left-color: var(--pink); background: var(--pink-soft); color: #9b124c; }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #0b6b48; }
+    .callout.violet { border-left-color: var(--violet); background: var(--violet-soft); color: #5426a8; }
+    .callout b { color: inherit; }
+    .callout p { margin: 0 0 6px; color: inherit; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* 卡片网格 */
+    .grid { display: grid; gap: 10px; margin: 10px 0; }
+    .g-2 { grid-template-columns: repeat(2, 1fr); }
+    .g-3 { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fbfcff; }
+    .card.blue { background: var(--blue-soft); border-color: #dbe3ff; }
+    .card.violet { background: var(--violet-soft); border-color: #e6ddff; }
+    .card.green { background: var(--green-soft); border-color: #c7f0df; }
+    .card.orange { background: var(--orange-soft); border-color: #ffe0c2; }
+    .card.cyan { background: var(--cyan-soft); border-color: #c5edf7; }
+    .card.red { background: var(--red-soft); border-color: #ffd6d8; }
+    .card strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .card span { color: var(--muted); font-size: 13px; }
+
+    /* 图表示意组件（纯 HTML/CSS，无外部依赖） */
+    .diagram { margin: 14px 0 16px; padding: 16px 18px 18px; border: 1px solid #dfe6f5; border-radius: 12px; background: #f8faff; }
+    .diag-title { font-size: 13px; font-weight: 750; color: var(--blue); margin-bottom: 12px; }
+    .frow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; }
+    .fcol { display: flex; flex-direction: column; gap: 7px; }
+    .fa { display: grid; place-items: center; color: var(--blue); font-weight: 800; font-size: 18px; min-width: 20px; padding: 0 2px; }
+    .fa.down { min-width: 0; height: 18px; }
+    .fb { flex: 1 1 140px; padding: 9px 12px; border-radius: 9px; border: 1px solid #dbe3ff; background: #fff; }
+    .fb .t { font-size: 13.5px; font-weight: 750; line-height: 1.45; }
+    .fb .s { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+    .fb.b-blue { border-color: #c7d4ff; background: var(--blue-soft); } .fb.b-blue .t { color: var(--blue); }
+    .fb.b-cyan { border-color: #bde8f4; background: var(--cyan-soft); } .fb.b-cyan .t { color: var(--cyan); }
+    .fb.b-violet { border-color: #ded2ff; background: var(--violet-soft); } .fb.b-violet .t { color: var(--violet); }
+    .fb.b-orange { border-color: #ffddbe; background: var(--orange-soft); } .fb.b-orange .t { color: #c2570a; }
+    .fb.b-green { border-color: #bfe9d7; background: var(--green-soft); } .fb.b-green .t { color: var(--green); }
+    .fb.b-pink { border-color: #ffc8e0; background: var(--pink-soft); } .fb.b-pink .t { color: var(--pink); }
+    .cond { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; margin-bottom: 5px; color: #fff; }
+    .cond.ok { background: var(--green); } .cond.fail { background: var(--red); } .cond.q { background: var(--violet); }
+    .branch { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .branch > .fb { flex: 1 1 200px; }
+    .qbox { padding: 10px 13px; border-radius: 9px; background: #e9eef9; border: 1px solid #d5def0; font-size: 13px; font-weight: 750; color: #2f4270; }
+    .loop-note { margin-top: 9px; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px dashed #c7d4ff; font-size: 12px; color: var(--muted); }
+    .formula { display: inline-block; padding: 8px 16px; border-radius: 10px; background: linear-gradient(120deg, var(--blue), var(--violet)); color: #fff; font-size: 14.5px; font-weight: 750; margin: 6px 0 10px; }
+
+    /* 代码 */
+    pre {
+      margin: 10px 0 14px; padding: 13px 15px; border-radius: 10px;
+      background: #1e2740; color: #e8edff; font-size: 12.5px; line-height: 1.65;
+      overflow-x: auto; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    pre .cm { color: #8fa3c8; }
+    pre .kw { color: #ffd580; }
+    pre .st { color: #a7e8bd; }
+    .code-label { font-size: 12px; font-weight: 750; color: var(--muted); margin: 12px 0 -6px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
+
+    @media (max-width: 680px) {
+      body { padding: 18px 12px 40px; }
+      .hero { padding: 24px 20px; }
+      .hero h1 { font-size: 23px; }
+      section { padding: 18px 16px 20px; }
+      .g-2, .g-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="kicker">AI 学习笔记 · 提示词专题</span>
+        <h1>提示词（Prompt）：是什么、有什么作用、扮演什么角色、如何设计</h1>
+        <p><b>模型提供能力，Prompt 承载意图并约束行为</b>——同一匹马，缰绳怎么握决定它往哪跑。所谓 Prompt 工程，就是「教 AI 听懂人话并完美干活」的系统性方法。</p>
+      </div>
+    </header>
+
+    <div class="flow">
+      <span class="flow-label">好提示词主线</span>
+      <span class="chip c1">立角色</span><span class="arrow">→</span>
+      <span class="chip c2">叙述问题</span><span class="arrow">→</span>
+      <span class="chip c3">定目标</span><span class="arrow">→</span>
+      <span class="chip c4">补要求</span><span class="arrow">→</span>
+      <span class="chip c5">用例验证</span><span class="arrow">→</span>
+      <span class="chip c6">按失败模式迭代</span>
+    </div>
+
+    <nav class="toc">
+      <a href="#s1">01 是什么</a>
+      <a href="#s2">02 五大作用</a>
+      <a href="#s3">03 交互角色</a>
+      <a href="#s4">04 如何设计</a>
+      <a href="#s5">05 图像与多模态</a>
+      <a href="#s6">06 速记与追问</a>
+      <a href="#s7">参考资料</a>
+    </nav>
+
+    <!-- 第一章 -->
+    <section class="s1" id="s1">
+      <h2><span class="num n1">01</span>什么是提示词（与 Prompt 工程）</h2>
+
+      <h3>1.1 定义</h3>
+      <div class="callout">
+        <b>Prompt（提示词）</b>：人向 AI 模型下达的<b>指令或输入</b>，是人机交互的核心接口，决定了模型理解任务意图的准确度。
+      </div>
+      <p>一个高质量 Prompt 通常包含四类关键信息：<b>角色设定、任务背景、具体指令、输出格式</b>。</p>
+
+      <div class="diagram">
+        <div class="diag-title">图 1｜Prompt 在人机交互链路中的位置</div>
+        <div class="frow">
+          <div class="fb"><div class="t">👤 人</div><div class="s">有意图、有业务背景、有验收标准</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-blue"><div class="t">📝 Prompt</div><div class="s">角色 + 背景 + 指令 + 格式</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-violet"><div class="t">🧠 LLM</div><div class="s">按概率预测下一个 token<br>无自主意识</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-green"><div class="t">📄 输出</div><div class="s">文本 / 代码 / 表格 / JSON</div></div>
+        </div>
+        <div class="loop-note">↩ 输出回到「人」进行评审与验收，据此继续调整下一轮 Prompt</div>
+      </div>
+
+      <h3>1.2 什么是 Prompt 工程</h3>
+      <div class="callout violet">
+        <b>Prompt 工程（Prompt Engineering）</b>：通过<b>设计、优化和迭代提示词</b>，引导 LLM 稳定输出最准确、最符合预期结果的方法论——目标是<b>提升单次特定任务的回答准确率</b>。
+      </div>
+      <p><b>为什么需要「工程化」？</b> LLM 对提示词变化<b>极其敏感</b>：措辞、顺序、格式、示例的微小改动，都可能导致大相径庭的输出。如果把大模型比作「拥有海量知识但偶尔有点一根筋的超级实习生」，Prompt 工程就是你给他写的<b>工作说明书 + 沟通技巧 + 流程优化</b>。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>对比</th><th>随口一问</th><th>Prompt 工程</th></tr></thead>
+          <tbody>
+            <tr><td>角色</td><td>未指定</td><td>锁定专业身份与视角</td></tr>
+            <tr><td>背景</td><td>缺失，靠模型猜</td><td>显式给出上下文与输入数据</td></tr>
+            <tr><td>指令</td><td>模糊（「帮我处理一下」）</td><td>动词明确、边界清晰</td></tr>
+            <tr><td>输出</td><td>格式随机、难复用</td><td>指定结构 / 字数 / Schema</td></tr>
+            <tr><td>过程</td><td>一次运气</td><td>可评估、可迭代、可复用</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第二章 -->
+    <section class="s2" id="s2">
+      <h2><span class="num n2">02</span>提示词有什么作用</h2>
+
+      <h3>2.1 五大核心作用</h3>
+      <div class="diagram">
+        <div class="diag-title">图 2｜Prompt 的五大作用</div>
+        <div class="qbox" style="text-align:center;margin-bottom:8px;">Prompt（统一入口）</div>
+        <div class="fa down" style="text-align:center;">↓ 分别承担</div>
+        <div class="grid g-2">
+          <div class="fb b-blue"><div class="t">① 传达意图</div><div class="s">把人的目标翻译成模型可执行的指令</div></div>
+          <div class="fb b-cyan"><div class="t">② 激活角色</div><div class="s">调用对应领域的知识、语气与视角</div></div>
+          <div class="fb b-violet"><div class="t">③ 提供上下文</div><div class="s">补齐背景、数据、约束条件</div></div>
+          <div class="fb b-orange"><div class="t">④ 约束输出</div><div class="s">规定格式、风格、长度与禁忌</div></div>
+          <div class="fb b-green" style="grid-column:1/-1;"><div class="t">⑤ 引导推理与行动</div><div class="s">分步拆解、示例模仿、驱动工具调用</div></div>
+        </div>
+      </div>
+
+      <h3>2.2 七大典型应用场景</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g2">场景</th><th class="g2">典型用法</th><th class="g2">关键提示要点</th></tr></thead>
+          <tbody>
+            <tr><td><b>内容创作与文案</b></td><td>营销文案、创意写作、商务邮件、会议纪要</td><td>指定语气、目标受众、字数与卖点</td></tr>
+            <tr><td><b>代码开发与技术支持</b></td><td>代码生成、调试排错、性能优化、注释与文档</td><td>指定语言 / 框架、输入输出、错误上下文</td></tr>
+            <tr><td><b>数据分析与信息处理</b></td><td>非结构化转 JSON/CSV、摘要提炼、格式转换</td><td>明确字段、Schema、缺失值处理规则</td></tr>
+            <tr><td><b>翻译与语言学习</b></td><td>多语言翻译、语法纠错、润色、对话练习</td><td>指定专业术语表、文体与目标读者</td></tr>
+            <tr><td><b>角色扮演与模拟</b></td><td>面试模拟、客服训练、专家咨询</td><td>明确角色边界、评分维度与反馈方式</td></tr>
+            <tr><td><b>逻辑推理与问题解决</b></td><td>数学/科学计算、利弊分析、决策支持</td><td>要求分步推导、列证据、给结论</td></tr>
+            <tr><td><b>自动化工作流集成</b></td><td>Agent 调用外部工具、RAG 基于私有知识库回答</td><td>规定工具选择规则、引用来源与停止条件</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.3 作用最直观的体现：反例 vs 优例</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g2">任务</th><th class="g2">模糊提示（反例）</th><th class="g2">明确提示（优例）</th></tr></thead>
+          <tbody>
+            <tr><td>图片推理</td><td>「这张图说明什么」→ 浅层描述</td><td>「根据天气图分析明天应该穿什么衣服」→ 实用建议</td></tr>
+            <tr><td>数量估算</td><td>直接提问 → 「很快就会用完」</td><td>① 数图片中卫生纸卷数 ② 估算日均使用量 ③ 计算总使用时长 → 可验证结论</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <b>一句话</b>：Prompt 的作用不是「让模型更聪明」，而是<b>把模糊需求压缩成模型可以稳定执行的明确任务</b>。
+      </div>
+    </section>
+
+    <!-- 第三章 -->
+    <section class="s3" id="s3">
+      <h2><span class="num n3">03</span>提示词在整个 AI 交互中扮演怎样的角色</h2>
+
+      <h3>3.1 三个角色定位</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g3">视角</th><th class="g3">角色比喻</th><th class="g3">说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>信息视角</b></td><td><b>任务书 / 输入接口</b></td><td>人把意图、背景、标准封装进 Prompt，喂给模型；它是人机之间唯一直接传递意图的通道</td></tr>
+            <tr><td><b>控制视角</b></td><td><b>方向盘（前馈引导）</b></td><td>在模型生成之前设定角色、边界、格式，提高「一次做对」的概率</td></tr>
+            <tr><td><b>工程视角</b></td><td><b>运行上下文的一部分</b></td><td>在系统提示、用户输入、检索结果、工具返回共同构成的上下文窗口中，Prompt 是「意图锚点」</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.2 全链路位置：Prompt 不是全部，而是关键入口</h3>
+      <div class="diagram">
+        <div class="diag-title">图 3｜AI 交互全链路中的 Prompt</div>
+        <div class="grid g-2">
+          <div class="fb"><div class="t">👤 人类</div><div class="s">目标 · 验收标准 · 业务边界</div></div>
+          <div class="fb b-cyan"><div class="t">📚 外部知识 / 检索（RAG）</div></div>
+        </div>
+        <div class="fa down" style="text-align:center;">↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓</div>
+        <div class="frow">
+          <div class="fb b-blue" style="flex:1 1 240px;"><div class="t">📝 Prompt 层（意图锚点）</div><div class="s">系统提示 + 角色 + 任务 + 约束 + 示例</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-violet"><div class="t">上下文窗口 Context Window</div><div class="s">Prompt + 检索结果 + 历史 + 工具返回</div></div>
+          <div class="fa">→</div>
+          <div class="fb"><div class="t">🧠 Model</div><div class="s">推理 / 生成</div></div>
+        </div>
+        <div class="fa down" style="text-align:center;">↓ 两条输出路径</div>
+        <div class="branch">
+          <div class="fb b-green"><div class="t">📄 单次问答</div><div class="s">回答 / 文档 / 代码</div></div>
+          <div class="fb b-orange"><div class="t">🔧 Agent 模式：调工具</div><div class="s">工具执行 + 结果回灌（MCP / 沙箱 / 校验）→ 回到 Context Window</div></div>
+        </div>
+        <div class="fa down" style="text-align:center;">↓</div>
+        <div class="fb b-pink" style="flex:1 1 300px;"><div class="t">✅ 验证与反馈</div><div class="s">人评审 / 测试 / 指标　—迭代优化→ 反向修正 Prompt 层</div></div>
+      </div>
+
+      <h3>3.3 边界分层：Prompt / Context / Skill / Harness</h3>
+      <div class="diagram">
+        <div class="diag-title">图 4｜三代工程重心的叠加关系</div>
+        <div class="frow">
+          <div class="fb b-blue"><div class="t">Prompt Engineering</div><div class="s">优化一次调用<br>如何表达意图</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">Context Engineering</div><div class="s">优化一个上下文窗口<br>喂什么信息、以什么形式</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-green"><div class="t">Harness Engineering</div><div class="s">优化整个任务生命周期<br>如何持续、安全、可验证地干完</div></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g3">概念</th><th class="g3">回答的问题</th><th class="g3">与 Prompt 的关系</th></tr></thead>
+          <tbody>
+            <tr><td><b>Prompt</b></td><td>这次要做什么、做成什么样</td><td>意图载体，最小可单元</td></tr>
+            <tr><td><b>Context Engineering</b></td><td>这一轮该让模型看见什么</td><td>Prompt 是上下文的组成部分，还需叠加检索结果、历史、工具返回</td></tr>
+            <tr><td><b>Skill</b></td><td>这类任务按什么 SOP 做</td><td>把反复验证有效的 Prompt + 脚本 + 参考文档封装成可复用技能</td></tr>
+            <tr><td><b>Harness</b></td><td>如何被约束着、可验证地一直做对</td><td>Prompt 只属于 Guides（前馈引导）的一部分；权限、沙箱、测试、观测、回滚在 Prompt 之外</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout violet">
+        <b>一句话</b>：<b>Prompt 是起点，不是终点</b>。单次问答里 Prompt 几乎决定一切；到了长任务、Agent、生产系统里，它必须被放进上下文工程与 Harness 控制面才可靠。
+      </div>
+
+      <h3>3.4 Prompt 的能力边界</h3>
+      <div class="grid g-2">
+        <div class="card blue"><strong>不能补模型的能力上限</strong><span>模型不知道的领域知识，靠「你是某某专家」无法凭空变出，需要 RAG 或工具</span></div>
+        <div class="card orange"><strong>不能替代确定性校验</strong><span>格式约束写在 Prompt 里仍是概率性的，生产环境必须配 JSON Schema 校验 / 测试 / 规则闸门</span></div>
+        <div class="card violet"><strong>不能替代记忆与状态</strong><span>跨会话、长任务需要外置进度文件与状态管理</span></div>
+        <div class="card cyan"><strong>受上下文窗口约束</strong><span>过长会稀释注意力，需控制信息密度与渐进式披露</span></div>
+      </div>
+    </section>
+
+    <!-- 第四章 -->
+    <section class="s4" id="s4">
+      <h2><span class="num n4">04</span>如何设计出好的提示词</h2>
+
+      <h3>4.1 核心框架：四要素</h3>
+      <div class="diagram">
+        <div class="diag-title">图 5｜好提示词四要素设计流程</div>
+        <div class="frow">
+          <div class="fb b-blue"><div class="t">① 立角色</div><div class="s">我是谁 / 用什么视角</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">② 叙述问题</div><div class="s">发生了什么 / 背景与数据</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-violet"><div class="t">③ 定目标</div><div class="s">要做什么 / 交付什么</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-green"><div class="t">④ 补要求</div><div class="s">怎么做 / 做成什么样</div></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g4">要素</th><th class="g4">回答的问题</th><th class="g4">作用</th><th class="g4">示例</th></tr></thead>
+          <tbody>
+            <tr><td><b>立角色</b></td><td>AI 是谁</td><td>激活对应知识库、思维模式与语气</td><td>「你是一名资深 Python 后端工程师」</td></tr>
+            <tr><td><b>叙述问题</b></td><td>发生了什么</td><td>提供背景、输入数据、场景与困难</td><td>「我要做员工打卡的考勤应用」</td></tr>
+            <tr><td><b>定目标</b></td><td>要做什么</td><td>明确核心动作与交付物形态</td><td>「生成一份需求文档与样例代码」</td></tr>
+            <tr><td><b>补要求</b></td><td>做成什么样</td><td>限定格式、风格、字数、禁忌与示例</td><td>「做个 Demo，代码用 Python 输出」</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.2 案例拆解：把一段自然语言拆成四要素</h3>
+      <p><b>原提示词（素材案例）</b>：</p>
+      <div class="callout">你现在是一个专业的软件需求分析师与应用架构师 后面的问题 请你以专业人士的视角回答 我要做员工打卡的考勤应用 请你帮忙生成一份需求文档 与 样例代码 做个Demo 代码用python输出</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g4">片段</th><th class="g4">对应要素</th></tr></thead>
+          <tbody>
+            <tr><td>「你现在是一个专业的软件需求分析师与应用架构师」</td><td>① 立角色</td></tr>
+            <tr><td>「请你以专业人士的视角回答 我要做员工打卡的考勤应用」</td><td>② 叙述问题</td></tr>
+            <tr><td>「请你帮忙生成一份需求文档 与 样例代码」</td><td>③ 定目标</td></tr>
+            <tr><td>「做个 Demo 代码用 Python 输出」</td><td>④ 补要求</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><b>按分隔符重构后的结构化升级版</b>：</p>
+      <div class="code-label">结构化 Prompt 示例</div>
+      <pre><code><span class="kw">&lt;role&gt;</span>
+你是一名有 10 年经验的企业 HR 系统软件需求分析师与应用架构师，
+擅长考勤规则建模与 Python 后端实现，回答严谨、结构化。
+<span class="kw">&lt;/role&gt;</span>
+
+<span class="kw">&lt;context&gt;</span>
+我要做一个员工打卡考勤应用 Demo，面向中小企业的每日上下班打卡，
+需要考虑迟到、早退、缺卡与节假日规则。
+<span class="kw">&lt;/context&gt;</span>
+
+<span class="kw">&lt;instruction&gt;</span>
+1. 输出一份需求文档，包含核心功能清单与数据表设计；
+2. 输出可运行的 Python 样例代码（含打卡记录与迟到判断逻辑）。
+<span class="kw">&lt;/instruction&gt;</span>
+
+<span class="kw">&lt;requirements&gt;</span>
+- 需求文档用 Markdown 表格，列出「功能点 / 优先级 / 说明」；
+- 代码使用 Python 标准库，附关键注释；
+- 仅基于上述场景设计，不要引入未提及的第三方服务；
+- 若某项规则未明确，请标注「待与业务确认」，不要自行假设。
+<span class="kw">&lt;/requirements&gt;</span></code></pre>
+
+      <h3>4.3 逐项精讲</h3>
+
+      <h4>（1）立角色：五步法</h4>
+      <p>核心目的是<b>激活对应专家身份的知识库、思维模式与语言风格</b>：</p>
+      <ol>
+        <li><b>具体化身份</b>：避免「专家」这类模糊词 →「拥有 10 年经验的 SaaS 行业首席营销官（CMO），擅长 B2B 获客」；</li>
+        <li><b>定义核心能力与背景</b>：写明擅长领域、工具或遵循的标准（如「精通 SEO、A/B 测试，熟悉华为云推广规范」）；</li>
+        <li><b>设定语气与风格</b>：专业严谨（技术/法律/数据）、亲切幽默（文案/引导）、简洁直接（代码/摘要）；</li>
+        <li><b>给出边界与约束</b>：「仅基于公开技术文档回答，不要编造不存在的 API；不确定就说『我不知道』」；</li>
+        <li><b>结合任务场景强化</b>：「作为资深 Python 后端工程师，请审查以下代码的安全性，重点关注 SQL 注入与内存泄漏」。</li>
+      </ol>
+
+      <h4>（2）定目标：五维度</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g4">维度</th><th class="g4">要点</th><th class="g4">模糊 → 清晰示例</th></tr></thead>
+          <tbody>
+            <tr><td><b>核心动作 Action</b></td><td>用动词界定，避免「处理一下」</td><td>撰写 / 总结 / 翻译 / 调试 / 分析 / 生成 / 对比 / 润色</td></tr>
+            <tr><td><b>输出格式 Format</b></td><td>文本（字数/段落/语气）或结构化（Markdown 表格 / JSON / CSV / HTML）</td><td>「以 Markdown 表格输出，含功能点、优先级、负责人三列」</td></tr>
+            <tr><td><b>约束条件 Constraints</b></td><td>内容约束、逻辑约束、安全约束</td><td>「仅基于提供材料回答；数据缺失标为 N/A；不解释原理直接给代码」</td></tr>
+            <tr><td><b>参考示例 Few-Shot</b></td><td>1–3 组输入-输出对，示范风格与逻辑</td><td>「输入：苹果 → 输出：水果，红色，甜味」</td></tr>
+            <tr><td><b>成功标准 Success</b></td><td>准确性、完整性、可读性</td><td>「数据需与源文档一致；覆盖全部提问点；无冗余修饰」</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout green"><b>强目标示例</b>：动作「撰写商务道歉邮件」+ 对象「发给重要客户解释延期」+ 格式「邮件正文含主题行」+ 约束「诚恳专业、≤200 字、不推卸责任、给出补救措施」+ 样例语气。</div>
+
+      <h4>（3）补要求：五要点</h4>
+      <div class="callout pink">与「定目标」的分工：<b>定目标决定「做什么」，补要求决定「怎么做、做成什么样」</b>。</div>
+      <ol>
+        <li><b>细化输出格式与结构</b>：Markdown / JSON / CSV / 代码块；分三点、含标题正文结论、限 200 字；</li>
+        <li><b>设定负面约束与边界</b>：「仅基于提供材料」「不引入外部知识」「只返回 JSON，不输出解释性文字」「缺失标为 null」；</li>
+        <li><b>提供少样本示例（Few-Shot）</b>：1–3 个问答对，覆盖典型场景与边缘案例，模仿语气、格式或推理路径；</li>
+        <li><b>定义成功标准与校验规则</b>：「日期统一 YYYY-MM-DD」「专业术语附英文缩写」「数据与源文档完全一致」；</li>
+        <li><b>指定思维链（Chain of Thought）</b>：「先分析、再列证据、最后给结论；输出前自检逻辑漏洞」——适合复杂推理。</li>
+      </ol>
+
+      <h4>（4）常用分隔符速查</h4>
+      <p>用于清晰界定指令、上下文与输入数据，防止内容混淆：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g4">分隔符</th><th class="g4">格式</th><th class="g4">适用场景</th></tr></thead>
+          <tbody>
+            <tr><td><b>三重引号</b></td><td><code>"""</code> 或 <code>'''</code></td><td>最通用，包裹大段背景信息或输入数据</td></tr>
+            <tr><td><b>XML 标签</b></td><td><code>&lt;context&gt;...&lt;/context&gt;</code>、<code>&lt;instruction&gt;...&lt;/instruction&gt;</code></td><td>语义清晰、易解析，适合复杂指令</td></tr>
+            <tr><td><b>Markdown 标题</b></td><td><code>## 背景信息</code>、<code>### 任务要求</code></td><td>利用层级区分模块，可读性好</td></tr>
+            <tr><td><b>特殊符号</b></td><td><code>---</code>、<code>***</code>、<code>===</code></td><td>简短指令或段落视觉切分</td></tr>
+            <tr><td><b>括号与引号</b></td><td><code>【】</code>、<code>[]</code>、<code>""</code></td><td>包裹简短关键信息或变量，如 <code>用户输入：【{text}】</code></td></tr>
+            <tr><td><b>反引号</b></td><td><code>`</code> 或 <code>```</code></td><td>代码块与需保留原始格式的技术内容</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.4 优化方法论与迭代闭环</h3>
+      <p><b>核心原则</b></p>
+      <ol>
+        <li><b>明确任务与角色</b>：定义角色与目标，避免模糊描述，限定输出格式；</li>
+        <li><b>信息密度与结构</b>：控制在 <mark>100–300 字黄金区间</mark>（单次简单任务），采用「总述 → 分点 → 原因 → 方案 → 总结」分层结构。</li>
+      </ol>
+      <p><b>关键技巧</b></p>
+      <ul>
+        <li><b>Few-Shot（少样本）</b>：1–3 个覆盖典型场景的优质示例；</li>
+        <li><b>CoT（思维链）</b>：「让我们一步步思考」/ 分步推导 + 输出前自检，避免逻辑跳跃；</li>
+        <li><b>角色化提示</b>：锁定专业身份，触发结构化职业思维。</li>
+      </ul>
+
+      <div class="diagram">
+        <div class="diag-title">图 6｜提示词的迭代优化闭环</div>
+        <div class="frow">
+          <div class="fb b-blue"><div class="t">① 写第一版 Prompt</div><div class="s">四要素 + 分隔符</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">② 用代表性用例运行</div><div class="s">覆盖典型与边缘场景</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-violet"><div class="t">③ 评估输出</div><div class="s">准确性 / 完整性 / 格式合规</div></div>
+          <div class="fa">→</div>
+          <div class="qbox" style="flex:0 0 auto;">④ 达标？</div>
+        </div>
+        <div class="fa down" style="text-align:center;">↓ 分流</div>
+        <div class="branch">
+          <div class="fb b-green"><div class="t"><span class="cond ok">是</span> 固化为模板 / Skill / 规则</div><div class="s">下次直接复用，不再重新掷骰子</div></div>
+          <div class="fb b-orange"><div class="t"><span class="cond fail">否</span> 按症状归因，回到 ①</div><div class="s">角色不准→改立角色　·　答非所问→改定目标<br>格式乱→补输出格式与示例　·　越界幻觉→加负面约束与依据</div></div>
+        </div>
+      </div>
+      <div class="callout pink"><b>一句话</b>：好提示词几乎不是一次写出来的，而是<b>用代表性用例跑出来、按失败模式改出来的</b>；把验证过的 Prompt 固化成模板或 Skill，才不会每次重新掷骰子。</div>
+
+      <div class="code-label">高阶优化模板</div>
+      <pre><code>角色：[专业角色，如「资深算法工程师」]
+任务：[具体任务描述与背景]
+输出要求：
+1. 采用 [指定结构，如「总-分-总」]
+2. 分步骤推导核心逻辑
+3. 每个结论需附依据
+4. 禁止重复和冗余内容
+约束：[仅基于提供材料 / 不做什么 / 缺失如何处理]
+示例：[1–2 个典型输入-输出对]</code></pre>
+    </section>
+
+    <!-- 第五章 -->
+    <section class="s5" id="s5">
+      <h2><span class="num n5">05</span>特殊场景扩展：图像与多模态提示词</h2>
+
+      <h3>5.1 图像生成 Prompt 三要素</h3>
+      <div class="grid g-3">
+        <div class="card green"><strong>主体描述</strong><span>核心对象、人物、动物或场景，含外观、动作、姿态细节</span></div>
+        <div class="card blue"><strong>风格与媒介</strong><span>写实 / 二次元 / 油画 / 赛博朋克，或照片 / 插画 / 3D 渲染</span></div>
+        <div class="card violet"><strong>环境与光影</strong><span>背景场景、构图视角、光照（自然光 / 霓虹 / 逆光）与色彩基调</span></div>
+      </div>
+
+      <h3>5.2 多模态信息提取：文本引导 + 模态补充</h3>
+      <p>多模态指<b>视频、音频、图像</b>等信息。核心策略是：<b>文本提示明确任务需求，图像 / 音频提供上下文信息</b>。</p>
+      <div class="diagram">
+        <div class="diag-title">图 7｜多模态提示的工作结构</div>
+        <div class="grid g-2">
+          <div class="fb b-blue"><div class="t">📝 文本提示</div><div class="s">任务目标 · 输出格式 · 边界</div></div>
+          <div class="fb b-violet"><div class="t">🖼️ 图像 / 音频 / 视频</div><div class="s">原始模态信息</div></div>
+        </div>
+        <div class="fa down" style="text-align:center;">↓ 汇合</div>
+        <div class="fb b-cyan" style="flex:1 1 240px;"><div class="t">跨模态理解与特征提取</div><div class="s">数据预处理（文本向量化、图像特征编码、语音频谱分析）→ 跨模态注意力建立关联 → 分层提取（语义理解、实体关系、核心信息定位）</div></div>
+        <div class="fa down" style="text-align:center;">↓</div>
+        <div class="fb b-green" style="flex:1 1 240px;"><div class="t">📊 结构化结果</div><div class="s">JSON / 表格 / 清单</div></div>
+      </div>
+      <p><b>三大核心技巧</b></p>
+      <ol>
+        <li><b>明确模态与任务边界</b>：界定输入模态类型与提取目标（OCR 文字识别、主体描述、情感倾向），避免模型混淆处理逻辑；</li>
+        <li><b>结构化输出定义</b>：规定 JSON / XML / 表格的字段名、类型与层级，让结果可被下游直接解析或入库，降低后续数据清洗成本；</li>
+        <li><b>提供少样本示例（Few-Shot）</b>：覆盖边缘案例与复杂场景的输入-输出对，提升鲁棒性。</li>
+      </ol>
+      <div class="callout green"><b>为什么重要</b>：提升跨模态理解精度、确保输出结构化与可用性、引导模型处理边缘案例与复杂逻辑。</div>
+
+      <h3>5.3 图文混合多模态检索三原则</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g5">原则</th><th class="g5">说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>跨模态语义对齐</b></td><td>定义关键视觉特征（物体、场景、动作）与文本关键词的映射，准确匹配图像区域</td></tr>
+            <tr><td><b>上下文增强与约束</b></td><td>提供业务背景，限制时间、来源、相关性阈值等过滤条件，减少噪声</td></tr>
+            <tr><td><b>结构化输出规范</b></td><td>规定返回 JSON / 列表，明确图像 ID、置信度、匹配理由等字段</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第六章 -->
+    <section class="s6" id="s6">
+      <h2><span class="num n6">06</span>速记表 · 延伸追问</h2>
+
+      <h3>6.1 速记表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="g6">考点</th><th class="g6">一句话</th></tr></thead>
+          <tbody>
+            <tr><td><b>Prompt 是什么</b></td><td>人与 AI 交互的「指令 / 任务书 / 核心接口」，AI 无自主意识，全靠它理解意图</td></tr>
+            <tr><td><b>Prompt 工程</b></td><td>系统设计、优化、迭代提示词以提升<b>单次特定任务</b>准确率；模型对措辞极其敏感</td></tr>
+            <tr><td><b>五大作用</b></td><td>传达意图 · 激活角色 · 提供上下文 · 约束输出 · 引导推理与行动</td></tr>
+            <tr><td><b>交互中的角色</b></td><td>意图载体（任务书）+ 前馈引导（方向盘）+ 上下文的一部分；<b>是起点，不是全部</b></td></tr>
+            <tr><td><b>四要素</b></td><td><b>立角色 → 叙述问题 → 定目标 → 补要求</b></td></tr>
+            <tr><td><b>立角色关键</b></td><td>身份具体化 + 能力背景 + 语气风格 + 约束边界 + 结合场景</td></tr>
+            <tr><td><b>定目标 vs 补要求</b></td><td>定目标管「做什么」，补要求管「怎么做、做成什么样」</td></tr>
+            <tr><td><b>优化三技巧</b></td><td><b>Few-Shot 示例 · CoT 思维链 · 角色化提示</b></td></tr>
+            <tr><td><b>常用分隔符</b></td><td>三重引号 · XML 标签 · Markdown 标题 · 特殊符号 · 括号引号 · 反引号</td></tr>
+            <tr><td><b>图像生成三要素</b></td><td>主体描述 · 风格与媒介 · 环境与光影</td></tr>
+            <tr><td><b>多模态三技巧</b></td><td>明确模态与任务边界 · 结构化输出 · 少样本示例</td></tr>
+            <tr><td><b>一句话</b></td><td><b>模型提供能力，Prompt 承载意图并约束行为；好提示词是按失败模式迭代出来的</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>6.2 延伸追问（下一步可深挖）</h3>
+      <ol>
+        <li>System Prompt / User Prompt / Few-Shot 的分层设计与优先级；</li>
+        <li>结构化输出与 JSON Schema / Function Calling 如何配合（把概率约束变成确定性校验）；</li>
+        <li>Prompt 注入攻击与防御（与 Harness 中的 Constraints 边界联动）；</li>
+        <li>Prompt 版本管理与 A/B 评测（如何量化「改一句话」带来的效果）；</li>
+        <li>从 Prompt 到 Skill：何时该把提示词固化为可复用技能；</li>
+        <li>长上下文下的提示词位置效应（lost in the middle）与渐进式披露。</li>
+      </ol>
+    </section>
+
+    <!-- 参考资料 -->
+    <section class="s1" id="s7">
+      <h2><span class="num n1">07</span>参考资料</h2>
+      <ol>
+        <li>基准素材：<code>D:\code\AI-\大语言模型基础知识\第2章-提示词(Prompt).md</code>（问题 1–15）</li>
+        <li>衔接笔记：<code>Harness Engineering 学习笔记.md</code>、<code>RAG 学习笔记.md</code>、<code>AgentSkill 与 MCP 学习笔记.md</code></li>
+      </ol>
+    </section>
+
+    <footer>提示词 Prompt 学习笔记 · 配套 HTML 版（纯静态、无外部依赖，可离线预览）</footer>
+  </div>
+</body>
+</html>
