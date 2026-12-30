@@ -790,6 +790,206 @@ Transformer 的核心组件是自注意力机制（Self-Attention）。与 RNN �
 #### 大模型（会思考） + Agent（会执行） + Skill（懂方法） + Tools（能操作） → AI 真正完成业务工作
 
 
+Redis SETNX 深度解析
+一句话先立框架：SETNX 是「不存在才写入」的原子操作，它本身只有一行语义，却撑起了分布式锁、幂等去重、防重复提交等一大类并发场景。 面试深挖的方向通常有三个：它为什么是原子的、它有哪些缺陷、以及为什么现在更推荐 SET key value NX EX。
+
+一、先讲它解决什么问题
+多个线程或服务同时判断「key 不存在 → 我就写入」，如果不加锁就会出问题：
+
+预览
+时刻   线程A                  线程B
+t1     EXISTS lock → 0
+t2                             EXISTS lock → 0
+t3     SET lock = 1
+t4                             SET lock = 1     ← 两人都以为自己抢到了
+SETNX 把「判断 + 写入」合并成一条原子命令，因此天然只有一个人能成功：
+
+预览
+SETNX lock 1
+  ├─ 成功返回 1 → 抢到锁，继续执行业务
+  └─ 返回 0     → 已被占用，放弃 / 重试
+它解决的核心问题：把「检查再设置」这个复合操作变成单条原子命令，避免并发竞态。
+
+二、命令语义与返回值
+项	说明
+语法	SETNX key value
+返回值	1 = 设置成功（key 原本不存在）；0 = 未设置（key 已存在）
+原子性	单命令原子执行，不会被打断
+不覆盖	key 存在时不做任何修改
+底层	就是 SET key value NX 的早期写法
+bash
+预览
+SETNX lock:order:1001 "uuid-abc"     # 返回 1，抢到
+SETNX lock:order:1001 "uuid-xyz"     # 返回 0，没抢到
+三、⭐ 关键缺陷：SETNX 不能单独用来做锁
+这是面试必考点。只用 SETNX 会出四个严重问题：
+
+缺陷 1：没有过期时间，导致永久死锁
+预览
+线程A: SETNX lock 1  → 成功
+       ↓
+       业务执行中…进程被 kill / 卡死
+       ↓
+       lock 永远不会释放 → 其他线程永久等待
+后果：一次异常就会导致整个功能无法恢复，只能人工删除 key 后恢复。
+
+缺陷 2：SETNX 与 EXPIRE 不是原子操作
+想补救就得加 EXPIRE，但两条命令之间有窗口：
+
+预览
+线程A: SETNX lock 1   → 成功
+       ↓  ← 此时宕机，EXPIRE 没执行
+       EXPIRE lock 10
+       ↓
+       依然永久死锁
+这是经典问题：必须用 SET key value NX EX 10 一条命令完成，不能拆成两条。
+
+缺陷 3：锁会被别人误删（锁误删）
+预览
+线程A 抢到锁（TTL 10s），业务执行 15s
+       ↓ 10s 后锁自动过期
+线程B 抢到锁
+       ↓ 线程A 执行完，DEL lock
+       ↓ 把线程B 的锁删了 ❌
+解法：锁的 value 存唯一标识（UUID + 线程 ID），删除时用 Lua 脚本保证「比对 + 删除」原子：
+
+lua
+预览
+-- unlock.lua
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('del', KEYS[1])
+else
+    return 0
+end
+缺陷 4：主从切换导致锁失效
+预览
+主节点写入 lock → 还没来得及同步给从节点 → 主节点宕机
+       ↓
+从节点升为主节点 → 没有这个 lock
+       ↓
+另一个线程 SETNX 成功 → 两个线程同时持有锁 ❌
+解法：Redlock（多节点多数派加锁）或业务层幂等兜底。注意：Redlock 有争议（Martin Kleppmann 质疑时钟漂移），面试能讲出争议是加分项。
+
+四、正确用法：SET key value NX EX
+现代 Redis（2.6.12+）推荐直接用 SET 的扩展参数，一条命令完成「不存在才设置 + 带过期时间」：
+
+bash
+预览
+# 一条命令，原子完成
+SET lock:order:1001 "uuid-abc" NX EX 10
+参数	含义
+NX	不存在才设置（Not eXists）
+EX 10	过期时间 10 秒
+PX 10000	毫秒级过期（更精细）
+XX	存在才设置（反向语义）
+为什么它比 SETNX + EXPIRE 好：
+
+对比项	SETNX + EXPIRE	SET NX EX
+原子性	❌ 两步，中间有窗口	✅ 单命令
+死锁风险	有	无（自动过期）
+命令数	2 次 RTT	1 次 RTT
+五、完整分布式锁实现（Java / RedisTemplate）
+java
+预览
+public class RedisLock {
+
+    private final StringRedisTemplate redis;
+
+    private static final String UNLOCK_LUA =
+        "if redis.call('get', KEYS[1]) == ARGV[1] then " +
+        "  return redis.call('del', KEYS[1]) " +
+        "else return 0 end";
+
+    /** 加锁：SET key value NX EX，原子 */
+    public boolean tryLock(String key, String token, long ttlSeconds) {
+        Boolean ok = redis.opsForValue()
+                .setIfAbsent(key, token, ttlSeconds, TimeUnit.SECONDS);
+        return Boolean.TRUE.equals(ok);
+    }
+
+    /** 解锁：Lua 保证「比对+删除」原子，避免误删别人的锁 */
+    public boolean unlock(String key, String token) {
+        Long r = redis.execute(
+                new DefaultRedisScript<>(UNLOCK_LUA, Long.class),
+                Collections.singletonList(key), token);
+        return Long.valueOf(1).equals(r);
+    }
+}
+加锁调用示例（项目里的授权接口）：
+
+java
+预览
+String key   = "lock:grant:" + userId;
+String token = UUID.randomUUID().toString();
+
+if (!lock.tryLock(key, token, 10)) {
+    throw new BusinessException("TOO_MUCH_PRIVILEGE_REQUEST"); // 并发重复提交
+}
+try {
+    doGrant(userId, roles);
+} finally {
+    lock.unlock(key, token);   // 必须带 token，否则可能删错
+}
+六、⭐ 三个容易混的点（面试防坑）
+坑 1：SETNX 返回的是 1/0，不是 true/false
+预览
+SETNX → 1 表示成功，0 表示失败
+Java 里 setIfAbsent() 返回 Boolean（true/false），不要和命令返回值混淆。
+
+坑 2：SETNX 和 SET NX 的区别
+SETNX	SET NX EX
+是否独立命令	是（老命令）	是 SET 的参数组合
+能否带 TTL	❌	✅
+现状	仍可用，但不推荐	推荐
+官方文档已把 SETNX 标注为「建议用 SET ... NX 替代」。
+
+坑 3：锁过期 ≠ 业务结束
+TTL 设太短 → 业务没跑完锁就没了（锁误删风险）；设太长 → 宕机后恢复慢。
+常用方案：看门狗（watchdog）自动续期，如 Redisson 的 RLock，默认 30s TTL + 每 10s 续期。
+
+七、和你项目串联（FAPM）
+场景	用 SETNX 的做法
+防止重复授权提交	SET lock:grant:{userId} token NX EX 10，同一用户 10 秒内只能提交一次
+幂等去重	SETNX idempotent:{bizId} 1，返回 0 直接走「已处理」分支
+授权接口限流	结合你项目里的 ConcurrentLimiter（Semaphore 单机限流），Redis SETNX 可做分布式版：SET rate:{userId}:{秒} 1 NX EX 1
+本地消息表发送	定时任务扫 status=0 时用 SETNX msg:send:{bizId} 防多实例重复投递
+面试话术：
+
+"我们 FAPM 授权接口除了单机的 ConcurrentLimiter（Semaphore 做可重入带超时限流），在分布式场景下会用 SET key value NX EX 做跨实例的防重复提交：value 存 UUID 防误删，解锁用 Lua 脚本比对后删除。之所以不用裸 SETNX，是因为它没有过期时间会死锁，而且 SETNX+EXPIRE 不是原子操作。"
+
+八、速记表
+考点	一句话
+本质	「不存在才写入」的原子命令，把检查+设置合成一步
+返回值	1 = 成功，0 = key 已存在
+原子性	单命令原子，不会被并发打断
+最大缺陷	无 TTL → 死锁；SETNX+EXPIRE 非原子
+正确姿势	SET key value NX EX ttl 一条命令
+锁误删	value 存 UUID + Lua 比对删除
+主从失效	主从切换丢锁 → Redlock / 幂等兜底
+TTL 太短	看门狗续期（Redisson）
+命令选择	优先 SET NX EX，不用裸 SETNX
+典型用途	分布式锁、幂等去重、防重复提交、限流
+九、面试话术模板（直接背）
+「SETNX 是 Redis 的『不存在才设置』原子命令，返回 1 表示抢到、0 表示已存在。它解决的问题是把『检查 key 是否存在 + 写入』这个复合操作变成单条原子命令，避免并发竞态。
+
+但裸 SETNX 有三个坑：第一没有过期时间，进程异常会导致永久死锁；第二如果补 EXPIRE，两条命令之间不是原子的，还是可能死锁；第三锁可能被误删——A 的锁过期后 B 抢到，A 执行完 DEL 把 B 的锁删了。所以正确用法是 SET key value NX EX ttl 一条命令，value 存 UUID，解锁用 Lua 脚本先比对再删除。主从切换丢锁的问题则用 Redlock 或业务幂等兜底。
+
+我们 FAPM 授权接口的分布式防重复提交就是这个方案，单机侧还有 Semaphore 做的 ConcurrentLimiter 做限流。」
+
+十、延伸追问（下一步可深挖）
+Redisson 的 RLock 怎么实现的：watchdog 续期、可重入（Hash 结构 {threadId: count}）、tryLock 的等待队列；
+
+Redlock 算法与它的争议：多数派加锁、时钟漂移问题、Martin Kleppmann vs antirez 的辩论；
+
+Lua 脚本在 Redis 里的原子性原理：单线程执行、EVAL 的阻塞影响；
+
+SETNX 在幂等设计里的边界：key 过期后重复请求怎么办、和唯一索引 / 状态机幂等的对比；
+
+Redis 单线程为什么能保证命令原子：事件循环 + 命令队列，以及为什么 INCR/SETNX 安全但 GET+SET 不安全。
+
+想继续挖 Redisson RLock 源码，还是换主题（MySQL 事务 / JVM / 并发 / MQ）？
+
+
 
 
 
