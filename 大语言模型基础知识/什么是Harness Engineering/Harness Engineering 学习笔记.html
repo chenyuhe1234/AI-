@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harness Engineering 学习笔记</title>
+  <style>
+    :root {
+      --blue: #3b5bfd;
+      --blue-soft: #eef2ff;
+      --violet: #7c3aed;
+      --violet-soft: #f3efff;
+      --cyan: #0891b2;
+      --cyan-soft: #e6f8fc;
+      --green: #0ea56a;
+      --green-soft: #e8faf3;
+      --orange: #f97316;
+      --orange-soft: #fff4e8;
+      --red: #e5484d;
+      --red-soft: #fff0f0;
+      --pink: #e11d74;
+      --pink-soft: #ffeaf3;
+      --ink: #1b2436;
+      --muted: #5b677d;
+      --line: #e6ebf4;
+      --card: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 18px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: linear-gradient(160deg, #eaf0ff 0%, #f6f9ff 42%, #fff 100%);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    /* 顶部 */
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 20px; padding: 32px 36px 30px; color: #fff;
+      background: linear-gradient(120deg, #1d4ed8 0%, #4f46e5 55%, #9333ea 100%);
+      box-shadow: 0 18px 40px rgba(59,91,253,.2);
+      margin-bottom: 18px;
+    }
+    .hero::after {
+      content: ""; position: absolute;
+      width: 280px; height: 280px; right: -70px; top: -130px;
+      border-radius: 50%; background: rgba(255,255,255,.12);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .kicker {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+      font-size: 12px; font-weight: 650; letter-spacing: .05em; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 29px; font-weight: 750; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 14.5px; color: rgba(255,255,255,.92); }
+    .hero p b { color: #ffe68a; }
+
+    /* 主线流程条 */
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 14px 18px; margin-bottom: 18px;
+      border-radius: 14px; background: #fff; border: 1px solid var(--line);
+      box-shadow: 0 4px 16px rgba(27,36,54,.04);
+    }
+    .flow-label { font-size: 12px; font-weight: 750; color: var(--muted); margin-right: 6px; }
+    .flow .chip { padding: 4px 11px; border-radius: 8px; color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .c1 { background: var(--blue); } .c2 { background: var(--cyan); }
+    .c3 { background: var(--violet); } .c4 { background: var(--orange); }
+    .c5 { background: var(--green); } .c6 { background: var(--pink); }
+    .arrow { color: #b6c0d4; font-weight: 700; }
+
+    /* 目录 */
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .toc a {
+      text-decoration: none; font-size: 13px; font-weight: 650;
+      padding: 6px 13px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--line); color: var(--muted);
+      transition: all .15s;
+    }
+    .toc a:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+    /* 区块 */
+    section {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 24px 28px 28px; margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(27,36,54,.04);
+    }
+    h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 19px; font-weight: 750; }
+    .num {
+      flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 10px; color: #fff; font-size: 13px; font-weight: 750;
+    }
+    .n1 { background: var(--blue); box-shadow: 0 5px 12px rgba(59,91,253,.25); }
+    .n2 { background: var(--cyan); box-shadow: 0 5px 12px rgba(8,145,178,.25); }
+    .n3 { background: var(--violet); box-shadow: 0 5px 12px rgba(124,58,237,.25); }
+    .n4 { background: var(--orange); box-shadow: 0 5px 12px rgba(249,115,22,.25); }
+    .n5 { background: var(--green); box-shadow: 0 5px 12px rgba(14,165,106,.25); }
+    .n6 { background: var(--pink); box-shadow: 0 5px 12px rgba(225,29,116,.25); }
+    h3 {
+      margin: 24px 0 10px; padding-left: 10px;
+      border-left: 4px solid var(--blue);
+      font-size: 15.5px; font-weight: 750;
+    }
+    h3:first-of-type { margin-top: 4px; }
+    .s2 h3 { border-left-color: var(--cyan); }
+    .s3 h3 { border-left-color: var(--violet); }
+    .s4 h3 { border-left-color: var(--orange); }
+    .s5 h3 { border-left-color: var(--green); }
+    .s6 h3 { border-left-color: var(--pink); }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    b, strong { color: var(--ink); }
+    mark { background: linear-gradient(transparent 52%, #ffe27a 52%); color: var(--ink); font-weight: 700; padding: 0 2px; }
+    ul, ol { margin: 8px 0 0; padding-left: 22px; }
+    li { margin-bottom: 5px; }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 540px; }
+    th { text-align: left; padding: 9px 12px; color: #fff; background: var(--blue); font-weight: 700; white-space: nowrap; }
+    th.g2 { background: var(--cyan); } th.g3 { background: var(--violet); } th.g4 { background: var(--orange); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:nth-child(even) td { background: #fafbff; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 700; white-space: nowrap; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 750; margin-right: 5px; }
+    .tg-blue { background: var(--blue); } .tg-violet { background: var(--violet); }
+    .tg-cyan { background: var(--cyan); } .tg-green { background: var(--green); }
+    .tg-orange { background: var(--orange); } .tg-red { background: var(--red); }
+
+    /* 重点提示 */
+    .callout {
+      margin: 12px 0; padding: 11px 15px; border-radius: 9px;
+      border-left: 4px solid var(--blue); background: var(--blue-soft);
+      font-size: 13.5px; color: #263c9c;
+    }
+    .callout.warn { border-left-color: var(--orange); background: var(--orange-soft); color: #8a4708; }
+    .callout.pink { border-left-color: var(--pink); background: var(--pink-soft); color: #9b124c; }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); color: #0b6b48; }
+    .callout b { color: inherit; }
+    .callout p { margin: 0 0 6px; color: inherit; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* 卡片网格 */
+    .grid { display: grid; gap: 10px; margin: 10px 0; }
+    .g-2 { grid-template-columns: repeat(2, 1fr); }
+    .g-3 { grid-template-columns: repeat(3, 1fr); }
+    .g-5 { grid-template-columns: repeat(5, 1fr); }
+    .card { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fbfcff; }
+    .card.blue { background: var(--blue-soft); border-color: #dbe3ff; }
+    .card.violet { background: var(--violet-soft); border-color: #e6ddff; }
+    .card.green { background: var(--green-soft); border-color: #c7f0df; }
+    .card.orange { background: var(--orange-soft); border-color: #ffe0c2; }
+    .card.cyan { background: var(--cyan-soft); border-color: #c5edf7; }
+    .card.red { background: var(--red-soft); border-color: #ffd6d8; }
+    .card strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .card span { color: var(--muted); font-size: 13px; }
+
+    /* 公式 / 数字 */
+    .formula {
+      display: inline-block; padding: 9px 18px; border-radius: 10px;
+      background: linear-gradient(120deg, var(--blue), var(--violet));
+      color: #fff; font-size: 15px; font-weight: 750; margin: 8px 0 12px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .stat {
+      padding: 12px 14px; border-radius: 10px; text-align: center;
+      color: #fff; background: linear-gradient(135deg, var(--blue), var(--violet));
+    }
+    .stat.s-cyan { background: linear-gradient(135deg, var(--cyan), var(--blue)); }
+    .stat.s-orange { background: linear-gradient(135deg, var(--orange), var(--red)); }
+    .stat .v { font-size: 22px; font-weight: 800; line-height: 1.2; }
+    .stat .l { font-size: 12px; opacity: .92; }
+
+    /* 图表示意组件（纯 HTML/CSS，无外部依赖） */
+    .diagram { margin: 14px 0 16px; padding: 16px 18px 18px; border: 1px solid #dfe6f5; border-radius: 12px; background: #f8faff; }
+    .diag-title { font-size: 13px; font-weight: 750; color: var(--blue); margin-bottom: 12px; }
+    .frow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 7px; }
+    .fcol { display: flex; flex-direction: column; gap: 7px; }
+    .fa { display: grid; place-items: center; color: var(--blue); font-weight: 800; font-size: 18px; min-width: 20px; padding: 0 2px; }
+    .fa.down { min-width: 0; height: 18px; }
+    .fb { flex: 1 1 140px; padding: 9px 12px; border-radius: 9px; border: 1px solid #dbe3ff; background: #fff; }
+    .fb .t { font-size: 13.5px; font-weight: 750; line-height: 1.45; }
+    .fb .s { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+    .fb.b-blue { border-color: #c7d4ff; background: var(--blue-soft); } .fb.b-blue .t { color: var(--blue); }
+    .fb.b-cyan { border-color: #bde8f4; background: var(--cyan-soft); } .fb.b-cyan .t { color: var(--cyan); }
+    .fb.b-violet { border-color: #ded2ff; background: var(--violet-soft); } .fb.b-violet .t { color: var(--violet); }
+    .fb.b-orange { border-color: #ffddbe; background: var(--orange-soft); } .fb.b-orange .t { color: #c2570a; }
+    .fb.b-green { border-color: #bfe9d7; background: var(--green-soft); } .fb.b-green .t { color: var(--green); }
+    .fb.b-red { border-color: #ffd0d2; background: var(--red-soft); } .fb.b-red .t { color: var(--red); }
+    .frame { border: 1.5px dashed #9fb2e8; border-radius: 12px; padding: 12px; background: rgba(255,255,255,.65); }
+    .frame-label { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 6px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 750; }
+    .branch { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .branch > .fb { flex: 1 1 220px; }
+    .cond { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750; margin-bottom: 5px; color: #fff; }
+    .cond.ok { background: var(--green); } .cond.fail { background: var(--red); } .cond.loop { background: var(--orange); }
+    .quad { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 8px; align-items: stretch; }
+    .qhead { display: grid; place-items: center; padding: 8px; border-radius: 8px; background: #e9eef9; color: var(--muted); font-size: 12px; font-weight: 750; text-align: center; }
+    .qcell { padding: 11px 13px; border-radius: 9px; border: 1px solid var(--line); background: #fff; }
+    .qcell .qt { font-size: 13px; font-weight: 750; margin-bottom: 4px; }
+    .qcell .qs { font-size: 12.5px; color: var(--muted); }
+    .seq { display: flex; flex-direction: column; gap: 7px; }
+    .seq-step { display: flex; gap: 10px; align-items: flex-start; padding: 8px 11px; border-radius: 9px; background: #fff; border: 1px solid var(--line); }
+    .who { flex: 0 0 132px; padding: 2px 8px; border-radius: 6px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 750; text-align: center; }
+    .who.cyan { background: var(--cyan); } .who.violet { background: var(--violet); }
+    .who.orange { background: var(--orange); } .who.green { background: var(--green); }
+    .step-body { font-size: 13px; line-height: 1.6; }
+    .stage { flex: 1 1 120px; padding: 9px 11px; border-radius: 9px; background: #fff; border: 1px solid var(--line); }
+    .stage .st { font-size: 12.5px; font-weight: 750; color: var(--blue); margin-bottom: 3px; }
+    .stage .sd { font-size: 12px; color: var(--muted); }
+    .stage.s0 { border-color: #bfe9d7; background: var(--green-soft); } .stage.s0 .st { color: var(--green); }
+    .stage.s5 { border-color: #c7d4ff; background: var(--blue-soft); }
+
+    /* 代码 */
+    pre {
+      margin: 10px 0 14px; padding: 13px 15px; border-radius: 10px;
+      background: #1e2740; color: #e8edff; font-size: 12.5px; line-height: 1.65;
+      overflow-x: auto; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    pre .cm { color: #8fa3c8; }
+    pre .kw { color: #ffd580; }
+    .code-label { font-size: 12px; font-weight: 750; color: var(--muted); margin: 12px 0 -6px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; }
+
+    @media (max-width: 680px) {
+      body { padding: 18px 12px 40px; }
+      .hero { padding: 24px 20px; }
+      .hero h1 { font-size: 23px; }
+      section { padding: 18px 16px 20px; }
+      .g-2, .g-3, .g-5, .stats, .quad { grid-template-columns: 1fr; }
+      .who { flex: 0 0 100px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="hero-inner">
+        <span class="kicker">AI 学习笔记 · Harness Engineering 专题</span>
+        <h1>Harness Engineering：概念、做什么、真实项目怎么用</h1>
+        <p>不是框架或技术栈，而是一种工程范式：<b>模型给能力，Harness 给秩序</b>——用工具、约束、反馈、验证、观测把「能跑但不听话」的 AI 变成「可控、可验、可追溯」的生产力。</p>
+      </div>
+    </header>
+
+    <div class="flow">
+      <span class="flow-label">核心五件套</span>
+      <span class="chip c1">Tooling 工具</span><span class="arrow">→</span>
+      <span class="chip c2">Constraints 约束</span><span class="arrow">→</span>
+      <span class="chip c3">Feedback 反馈</span><span class="arrow">→</span>
+      <span class="chip c4">Verification 验证</span><span class="arrow">→</span>
+      <span class="chip c5">Observability 观测</span><span class="arrow">→</span>
+      <span class="chip c6">稳定交付</span>
+    </div>
+
+    <nav class="toc">
+      <a href="#s1">01 解决什么与代价</a>
+      <a href="#s2">02 挽具与五件套</a>
+      <a href="#s3">03 完整工作流</a>
+      <a href="#s4">04 三层项目落地</a>
+      <a href="#s5">05 FAPM 项目串联</a>
+      <a href="#s6">06 业界案例参照</a>
+      <a href="#s7">07 落地路线图</a>
+      <a href="#s8">08 速记与面试话术</a>
+    </nav>
+
+    <!-- 第一章 -->
+    <section class="s1" id="s1">
+      <h2><span class="num n1">01</span>它解决什么问题，代价是什么</h2>
+
+      <h3>1.1 解决的五个问题</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>痛点</th><th>Harness 的对策</th></tr>
+          <tr><td>概率性输出</td><td>会说错、会瞎编、会中途放弃 → 用<b>校验、测试、重试、回滚</b>兜住，把「概率性输出」变成「确定性交付」</td></tr>
+          <tr><td>结果不可验收</td><td>不只是「看起来对」，而是<b>能跑测试、能过 lint、能通过 schema 校验</b></td></tr>
+          <tr><td>权限与风险失控</td><td>限制能改哪些文件、能调哪些工具、能做哪些操作；<mark>AI 不能直接落库、不能绕过校验</mark></td></tr>
+          <tr><td>过程不可观测</td><td>每一步做了什么、改了什么、为什么失败，都有日志和痕迹</td></tr>
+          <tr><td>人在环里负担重</td><td>人从「逐行检查」变成「看结果和异常」</td></tr>
+        </table>
+      </div>
+
+      <h3>1.2 必须讲清的代价</h3>
+      <div class="grid g-2">
+        <div class="card orange"><strong>前期投入大</strong><span>要设计工具、写验证脚本、搭反馈闭环，短期不如「直接问模型」快</span></div>
+        <div class="card violet"><strong>模型能力仍在变</strong><span>模型越强 Harness 越能简化，模型越弱越要兜底——<b>两者需要匹配</b></span></div>
+        <div class="card red"><strong>过度约束扼杀灵活性</strong><span>约束太死，AI 就做不了创造性的事</span></div>
+        <div class="card cyan"><strong>持续维护成本 + 不是银弹</strong><span>工具、规则、验证器本身需要维护；只能降低失败概率，<b>不能让模型永远正确</b></span></div>
+      </div>
+
+      <h3>1.3 为什么这个范式在此时出现</h3>
+      <div class="diagram">
+        <div class="diag-title">图 1｜三代工程重心的转移</div>
+        <div class="frow">
+          <div class="fb"><div class="t">2022–2024 · Prompt Engineering</div><div class="s">优化一次对话 / 一次调用；如何把意图说清楚</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">2024–2025 · Context Engineering</div><div class="s">优化一个上下文窗口；喂什么信息、以什么形式</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-blue"><div class="t">2026– · Harness Engineering</div><div class="s">优化整个任务生命周期；如何持续、安全、可验证地干完</div></div>
+        </div>
+      </div>
+      <p>三者是<b>叠加而非替代</b>。根本矛盾是概率 × 长链条：单步 90% 正确率尚可接受，但 20 步任务若每步独立成功率 90%，端到端成功率仅 <span class="formula">0.9²⁰ ≈ 12%</span>，且一步走偏会污染后续上下文。换更强的模型只能抬高单步概率，<b>替代不了检查点、硬边界与反馈闭环</b>。</p>
+      <div class="callout"><b>行业准则：</b>Mitchell Hashimoto——「每当 Agent 犯了一次错，就花时间工程化一个方案，让它永远不再犯同样的错」；OpenAI——「人类掌舵，智能体执行（Humans steer. Agents execute.）」。</div>
+    </section>
+
+    <!-- 第二章 -->
+    <section class="s2" id="s2">
+      <h2><span class="num n2">02</span>什么是 Harness：挽具比喻与核心五件套</h2>
+      <p>Harness 原意是「马具 / 挽具」：给马套上挽具，力量才能被引导去拉车、耕地，而不是乱跑。映射到工程上：<span class="formula">Agent = Model + Harness</span> 模型 = CPU，上下文窗口 = 内存，<b>Harness = 操作系统</b>。</p>
+
+      <div class="diagram">
+        <div class="diag-title">图 2｜从「马力」到「稳定交付」的挽具结构</div>
+        <div class="fcol">
+          <div class="fb b-violet"><div class="t">AI 模型（马 / 马力）</div><div class="s">能力强大，但概率性、不确定、会犯错</div></div>
+          <div class="fa down">↓ 套具</div>
+          <div class="frame">
+            <span class="frame-label">Harness（挽具 / 缰绳和车）：模型之外的全部工程代码与机制</span>
+            <div class="frow">
+              <div class="fb b-blue"><div class="t">Tooling 工具</div><div class="s">给它「手」</div></div>
+              <div class="fb b-orange"><div class="t">Constraints 约束</div><div class="s">给它「缰绳」</div></div>
+              <div class="fb b-cyan"><div class="t">Feedback 反馈</div><div class="s">给它「眼睛」</div></div>
+              <div class="fb b-green"><div class="t">Verification 验证</div><div class="s">给它「验收员」</div></div>
+              <div class="fb b-violet"><div class="t">Observability 观测</div><div class="s">给它「黑匣子」</div></div>
+            </div>
+          </div>
+          <div class="fa down">↓</div>
+          <div class="fb b-green"><div class="t">稳定交付</div><div class="s">可控 · 可验 · 可追溯</div></div>
+        </div>
+      </div>
+
+      <h3>2.1 核心五件套（面试可背）</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>组件</th><th>类比</th><th>作用</th><th>例子</th></tr>
+          <tr><td><span class="tag tg-blue">Tooling</span>工具</td><td>马的手脚</td><td>给 AI 可调用的工具 / 接口</td><td>读写文件、跑测试、查数据库、调 API</td></tr>
+          <tr><td><span class="tag tg-orange">Constraints</span>约束</td><td>缰绳 / 围栏</td><td>限制 AI 能做什么、能碰什么</td><td>只能改 <code>src/</code>、不能动配置、必须走校验链</td></tr>
+          <tr><td><span class="tag tg-cyan">Feedback</span>反馈</td><td>马的眼睛</td><td>把执行结果反馈给 AI，让它自我纠正</td><td>编译报错、测试失败、lint 警告回传模型</td></tr>
+          <tr><td><span class="tag tg-green">Verification</span>验证</td><td>验收员</td><td><b>独立于 AI</b> 判断是否真的做对</td><td>单元测试、schema 校验、人工抽检</td></tr>
+          <tr><td><span class="tag tg-violet">Observability</span>观测</td><td>黑匣子</td><td>记录 AI 做了什么，便于排查和审计</td><td>操作日志、diff、trace、失败记录</td></tr>
+        </table>
+      </div>
+      <div class="callout"><b>一句话：</b>模型给能力，Harness 给秩序。</div>
+
+      <h3>2.2 设计原则：前馈 / 反馈 × 计算型 / 推断型</h3>
+      <div class="diagram">
+        <div class="diag-title">图 3｜Harness 组件的四象限定位（Thoughtworks / martinfowler.com）</div>
+        <div class="quad">
+          <div class="qhead">行动前<br>Guides 前馈</div>
+          <div class="qcell"><div class="qt">计算型 · 确定性程序</div><div class="qs">LSP、脚手架、命令脚本、确定性上下文注入</div></div>
+          <div class="qcell"><div class="qt">推断型 · 模型判断</div><div class="qs">AGENTS.md、Skill、需求规格、角色与边界</div></div>
+          <div class="qhead">行动后<br>Sensors 反馈</div>
+          <div class="qcell"><div class="qt">计算型 · 确定性程序</div><div class="qs">编译、单测、类型检查、结构测试、schema 校验</div></div>
+          <div class="qcell"><div class="qt">推断型 · 模型判断</div><div class="qs">AI 代码评审 Agent、LLM-as-Judge、人工抽检</div></div>
+        </div>
+      </div>
+      <div class="callout warn"><b>选型铁律：</b><b>能用确定性程序发出信号的问题，绝不交给模型判断</b>；反馈信号应为 LLM 可读（如自定义 Linter 报错里直接附带修复指令）。只有 Guides 会「规则写了却不知生效没有」，只有 Sensors 会「同一个错误反复犯」。</div>
+
+      <h3>2.3 作用域对齐：不要混淆三层 Harness</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>作用域</th><th>谁构建</th><th>包含什么</th></tr>
+          <tr><td>产品内置 Harness</td><td>Agent 厂商</td><td>系统提示、代码检索、内置工具与编排（如 Claude Code、Codex CLI）</td></tr>
+          <tr><td>用户侧 Outer Harness</td><td>使用 Agent 的团队</td><td>针对本仓库 / 本业务追加的规则、脚本、门禁、沙箱、评测——<b>大多数团队真正该做的是这一层</b></td></tr>
+          <tr><td>组织级 Enterprise Harness</td><td>平台 / 效能团队</td><td>统一 MCP 工具、权限策略、Trace 与治理体系</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第三章 -->
+    <section class="s3" id="s3">
+      <h2><span class="num n3">03</span>完整工作流：一次任务如何被「驾驭」</h2>
+
+      <div class="diagram">
+        <div class="diag-title">图 4｜单次任务的控制回路（①–⑥ 对应标准执行链）</div>
+        <div class="fcol">
+          <div class="fb b-blue"><div class="t">① 任务输入</div><div class="s">人类给出目标 + 约束，例：给 FAPMTest 授权接口加维度成员校验</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb"><div class="t">② Agent 规划</div><div class="s">拆步骤 · 选工具 · 读上下文</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-cyan"><div class="t">③ 受控执行</div><div class="s">调工具：读文件 / 改代码 / 跑测试（经权限与沙箱网关）</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-green"><div class="t">④ Verification 验证</div><div class="s">测试 / lint / schema / 人工抽检</div></div>
+          <div class="branch">
+            <div class="fb b-green"><span class="cond ok">通过</span><div class="t">⑤ 交付 + 留痕</div><div class="s">diff / 日志 / 结果 / Trace</div></div>
+            <div class="fb b-orange"><span class="cond fail">失败</span><div class="t">⑥ Feedback 回灌模型</div><div class="s">结构化报错 → 自我纠正 → 重试 N 次回到 ②</div></div>
+            <div class="fb b-red"><span class="cond loop">超限</span><div class="t">转人工 / 死信告警</div><div class="s">停机并报告，绝不猜「可能成功了」</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g2">Harness 机制</th><th class="g2">消息队列类比</th></tr>
+          <tr><td>Feedback + 重试</td><td>消费失败重试</td></tr>
+          <tr><td>Verification 超限转人工</td><td>死信队列 + 告警</td></tr>
+          <tr><td>Constraints 限制范围</td><td>权限 / 白名单</td></tr>
+          <tr><td>Observability 留痕</td><td>审计日志</td></tr>
+        </table>
+      </div>
+      <div class="callout pink"><b>一句话：</b>Harness Engineering 就是<b>给 AI Agent 建一套「重试 → 验证 → 死信 → 人工」的可靠性链路</b>。</div>
+
+      <h3>3.1 进阶闭环：Steering Loop（让 Harness 越用越稳）</h3>
+      <p>单次自纠只是半个闭环；真正的「工程化」是<b>跨任务把 badcase 永久写进环境</b>——人掌舵，改的是规则 / 工具 / 校验器，而不只是改一次代码。</p>
+      <div class="diagram">
+        <div class="diag-title">图 5｜一次重复错误如何沉淀为永久修复</div>
+        <div class="seq">
+          <div class="seq-step"><span class="who">工程师</span><div class="step-body">任务：修复订单服务超时 Bug</div></div>
+          <div class="seq-step"><span class="who violet">Coding Agent</span><div class="step-body">执行 <code>pytest --all</code>（项目禁用命令）→ 收到报错「请使用 make test-unit」→ 再次尝试同类命令，再次失败</div></div>
+          <div class="seq-step"><span class="who orange">Trace / Eval</span><div class="step-body">告警：同一失败模式本周第 2 次</div></div>
+          <div class="seq-step"><span class="who">工程师</span><div class="step-body"><b>触发 Steering Loop：改环境，不是再试一次</b> → ① AGENTS.md 增补一行口径 ② 提供快检脚本 ③ 报错附带修复指引</div></div>
+          <div class="seq-step"><span class="who violet">Coding Agent</span><div class="step-body">用改进后的 Harness 重跑 → 直接调用 <code>make test-unit</code> → 通过（结构化结果 + 覆盖率）</div></div>
+          <div class="seq-step"><span class="who green">Trace / Eval</span><div class="step-body">提交 PR 并附验证证据；把该 badcase 固化为 Eval 回归用例</div></div>
+        </div>
+      </div>
+      <div class="callout"><b>关键做法：</b><code>Trace → 失败模式聚类 → 每次只改一处 Harness → 重跑 Eval → 固化 badcase</code>（LangChain 刻意把旋钮收窄到 System Prompt、Tools、Middleware 三个，旋钮越多越难归因）。</div>
+    </section>
+
+    <!-- 第四章 -->
+    <section class="s4" id="s4">
+      <h2><span class="num n4">04</span>真实项目怎么用：三层落地</h2>
+
+      <h3>第 1 层：编码 Agent 的 Harness（最典型）</h3>
+      <div class="diagram">
+        <div class="diag-title">图 6｜编码闭环</div>
+        <div class="frow">
+          <div class="fb b-blue"><div class="t">输入</div><div class="s">需求描述 + 可改文件范围</div></div>
+          <div class="fa">→</div>
+          <div class="fb"><div class="t">读代码 → 改代码</div><div class="s">在约束内编辑</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-cyan"><div class="t">编译 / 测试 / Lint</div><div class="s">失败时日志回传模型再改</div></div>
+          <div class="fa">→</div>
+          <div class="fb b-green"><div class="t">输出 git diff</div><div class="s">人工 review → 可回滚</div></div>
+        </div>
+      </div>
+      <p><b>约束（Constraints）举例</b>：只允许修改 <code>src/main/java/**</code>，禁止改 <code>pom.xml</code> 和配置；禁止执行 <code>rm</code>、<code>DROP TABLE</code> 等破坏性命令；必须走 <code>git diff</code> 输出变更，人工可回滚。</p>
+      <p class="code-label">AGENTS.md（节选示意）—— 每一行都对应一次真实错误，而非通用最佳实践</p>
+      <pre><span class="cm"># AGENTS.md</span>
+<span class="kw">## 唯一命令口径</span>
+- 单测：<code>make test-unit</code>（禁止 <code>pytest --all</code>，耗时 &gt;10min）；快检：<code>./.agents/scripts/quick_check.sh &lt;dir&gt;</code>
+<span class="kw">## 架构红线</span>
+- 依赖方向只允许 API → Service → Repository，禁止在 repo 层调用 HTTP 客户端
+<span class="kw">## 交付要求</span>
+- 每个 PR 附：改动说明、验证命令及结果、风险与回滚方式
+- 详细约定见 docs/architecture.md、docs/SECURITY.md（按需读取，不要一次全读）</pre>
+      <p class="code-label">tests/architecture_test.py（教学示意）—— 确定性结构围栏，报错自带修复指引</p>
+      <pre><span class="kw">import</span> ast, pathlib
+
+<span class="kw">def</span> test_layer_dependency():
+    violations = []
+    <span class="kw">for</span> path <span class="kw">in</span> pathlib.Path(<span class="string">"src/api"</span>).rglob(<span class="string">"*.py"</span>):
+        <span class="kw">for</span> node <span class="kw">in</span> ast.walk(ast.parse(path.read_text(encoding=<span class="string">"utf-8"</span>))):
+            <span class="kw">if</span> isinstance(node, ast.ImportFrom) <span class="kw">and</span> (node.module <span class="kw">or</span> <span class="string">""</span>).startswith(<span class="string">"src.repo"</span>):
+                violations.append(f<span class="string">"{path}:{node.lineno} 违规导入 {node.module}；"</span>
+                                  <span class="string">"请经 Service 层调用，参考 docs/architecture.md"</span>)
+    <span class="kw">assert not</span> violations, <span class="string">"\n"</span>.join(violations)</pre>
+      <div class="callout"><b>补充动作：</b>让 Agent <b>看得见运行时</b>——接入浏览器 DevTools（DOM 快照 / 截图）、日志与指标，让它自己复现 Bug、验证修复，而不是靠人肉贴报错。</div>
+
+      <h3>第 2 层：生产系统的 AI 调用 Harness（如 Spring AI 接大模型）</h3>
+      <div class="diagram">
+        <div class="diag-title">图 7｜包在 ChatClient 之外的工程层</div>
+        <div class="fcol">
+          <div class="fb b-blue"><div class="t">用户请求</div></div>
+          <div class="fa down">↓</div>
+          <div class="frame">
+            <span class="frame-label">Harness（你写的工程代码）</span>
+            <div class="fcol">
+              <div class="fb"><div class="t">① 输入校验</div><div class="s">prompt 注入防护 · 敏感词过滤</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">② 限流</div><div class="s">Semaphore / 令牌桶（如 ConcurrentLimiter）</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">③ 超时 + 重试</div><div class="s">临时故障重试，超限转降级</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">④ 结构化输出校验</div><div class="s">JSON Schema 校验</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">⑤ 结果兜底</div><div class="s">失败 → 重试 / 安全默认值</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">⑥ 留痕</div><div class="s">审计日志 · token 统计 · 失败告警</div></div>
+            </div>
+          </div>
+          <div class="fa down">↓</div>
+          <div class="fb b-violet"><div class="t">真正调模型</div><div class="s">Spring AI ChatClient</div></div>
+        </div>
+      </div>
+      <p class="code-label">教学示意：Harness 是包在模型外的那层工程代码，模型换了它不用大改</p>
+      <pre><span class="kw">public</span> GrantReq invokeWithHarness(String userPrompt, String operator) {
+    inputGuard.check(userPrompt);                              <span class="cm">// ① 输入校验</span>
+    <span class="kw">if</span> (!concurrentLimiter.tryAcquire(operator))               <span class="cm">// ② 限流护栏</span>
+        <span class="kw">return</span> safeFallback(<span class="string">"系统繁忙，请稍后重试"</span>);
+    GrantReq req = <span class="kw">null</span>;
+    <span class="kw">try</span> {
+        String json = chatClient.prompt().user(userPrompt)     <span class="cm">// ③ 超时 + 结构化输出</span>
+                                .call().content();
+        req = schemaValidator.parseOrThrow(json, GrantReq.class);  <span class="cm">// ④ Schema 校验</span>
+        <span class="kw">return</span> guardChain.execute(req, operator);              <span class="cm">// ⑤ 兜底：走原有校验链</span>
+    } <span class="kw">finally</span> {
+        auditLog.record(operator, userPrompt, req, cost, status);  <span class="cm">// ⑥ 留痕</span>
+    }
+}</pre>
+      <div class="callout"><b>关键：</b><b>Harness 是「包在模型外面的那层工程代码」，不是模型本身。</b>模型换了，Harness 不用大改；Harness 让「换模型」变得安全。</div>
+
+      <h3>第 3 层：Agent 执行任务 Harness（强制「校验前置」）</h3>
+      <div class="diagram">
+        <div class="diag-title">图 8｜写操作的强制闸门</div>
+        <div class="fcol">
+          <div class="fb b-orange"><div class="t">AI 生成操作意图</div><div class="s">例：给张三加管理员角色</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb"><div class="t">① 解析成结构化请求</div><div class="s">GrantReq</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-green"><div class="t">② 强制走原有校验链</div><div class="s">角色 / SOD / 账号 / 维度 —— 不通过则短路拒绝 + 错误回灌 / 告警</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb"><div class="t">③ 强制限流（ConcurrentLimiter）</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb"><div class="t">④ 权限检查：AI 是否有权执行</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb"><div class="t">⑤ 落库前审计日志</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-blue"><div class="t">执行：AI 只做「翻译」，不做「决策」</div></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th class="g4">动作级别</th><th class="g4">例子</th><th class="g4">策略</th></tr>
+          <tr><td>只读</td><td>查文档、查日志、查指标</td><td>自动放行（只读凭据、限目录）</td></tr>
+          <tr><td>低风险写入</td><td>生成草稿、建分支</td><td>自动执行 + 事后留痕抽检</td></tr>
+          <tr><td>中风险</td><td>改配置、发对外消息、提交 PR</td><td>人工审批后执行</td></tr>
+          <tr><td>高风险</td><td>删数据、动生产、密钥与鉴权</td><td><b>硬阻断，必须人工接管</b></td></tr>
+        </table>
+      </div>
+      <div class="callout pink"><b>安全铁律：</b><b>「AI 只做翻译不做决策」——AI 生成的任何写操作，都必须走原有校验链，绝不能被模型绕过。</b></div>
+    </section>
+
+    <!-- 第五章 -->
+    <section class="s5" id="s5">
+      <h2><span class="num n5">05</span>与 FAPM 项目的直接串联</h2>
+      <p>你的 FAPM 是权限管控平台，<b>Harness 思想其实已经体现在现有设计里</b>：</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Harness 要素</th><th>FAPM 里的对应</th><th>说明</th></tr>
+          <tr><td>Constraints 约束</td><td><code>HandlerChain</code>（角色 → SOD → 账号 → 维度成员）</td><td>强制校验，失败短路</td></tr>
+          <tr><td>限流 / 护栏</td><td><code>ConcurrentLimiter</code>（Semaphore + 超时）</td><td>防止请求过载</td></tr>
+          <tr><td>Feedback 反馈</td><td>校验失败抛异常 → 调用方收到错误</td><td>让上游 / 用户知道哪里错</td></tr>
+          <tr><td>Verification 验证</td><td>事务边界（NESTED 部分成功）、幂等 <code>biz_id</code></td><td>保证结果正确</td></tr>
+          <tr><td>Observability 观测</td><td>审计日志、<code>local_message</code> 状态机</td><td>留痕、可追溯</td></tr>
+          <tr><td>超限转人工</td><td><code>retry_count &gt; MAX</code> → 告警</td><td>类似死信队列</td></tr>
+        </table>
+      </div>
+
+      <h3>如果把 AI 接进 FAPM，Harness 这样设计</h3>
+      <div class="diagram">
+        <div class="diag-title">图 9｜自然语言授权请求的 Harness 闸门</div>
+        <div class="fcol">
+          <div class="fb b-blue"><div class="t">用户自然语言</div><div class="s">「给研发部所有人加只读权限」</div></div>
+          <div class="fa down">↓</div>
+          <div class="fb b-violet"><div class="t">Spring AI</div><div class="s">结构化输出 → GrantReq 列表</div></div>
+          <div class="fa down">↓</div>
+          <div class="frame">
+            <span class="frame-label">Harness 闸门（复用现有能力）</span>
+            <div class="fcol">
+              <div class="fb"><div class="t">① 参数标准化</div><div class="s">trim / 大小写</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb b-green"><div class="t">② HandlerChain 校验</div><div class="s">角色 / SOD / 账号 / 维度</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">③ ConcurrentLimiter 限流</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">④ 落库 + local_message 幂等</div><div class="s">biz_id 唯一索引</div></div>
+              <div class="fa down">↓</div>
+              <div class="fb"><div class="t">⑤ 审计日志 + 失败告警</div><div class="s">retry_count 超限</div></div>
+            </div>
+          </div>
+          <div class="fa down">↓ AI 只做翻译不做决策</div>
+          <div class="fb b-green"><div class="t">授权落库 → 同步公服平台</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第六章 -->
+    <section class="s6" id="s6">
+      <h2><span class="num n6">06</span>业界真实案例参照</h2>
+      <p>以下多为厂商复盘或第三方整理，按「实践参照」而非独立评测看待；各家统计口径不同，不宜直接横向排名。</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>团队 / 项目</th><th>关键 Harness 设计</th><th>公开结果</th></tr>
+          <tr><td>OpenAI Codex 内部产品</td><td>AGENTS.md 收敛为约 100 行目录 + 渐进式披露；结构测试围栏；接 Chrome DevTools 自验 UI；Agent-to-Agent 评审循环</td><td>5 个月约 <b>100 万行代码、约 1,500 PR、0 行人工手写代码</b>，估算耗时约 1/10</td></tr>
+          <tr><td>LangChain deepagents-cli</td><td><b>模型固定 gpt-5.2-codex，只改 Harness</b>：Plan-Build-Verify-Fix 闭环、环境上下文注入、死循环检测、PreCompletionChecklist 中间件、Trace 驱动迭代</td><td>Terminal Bench 2.0（89 题）<b>52.8% → 66.5%（+13.7 分）</b>，Top 30 外进 Top 5</td></tr>
+          <tr><td>Stripe Minions</td><td>预热 devbox（约 10 秒就绪、与生产隔离）；Agent 循环与确定性例程交错编排；Toolshed 中央 MCP 服务（400+ 工具）；Blueprints 用代码定义工作流</td><td>早期约 <b>1,300+ PR/周</b>（全部 Agent 写代码、人审）；2026-08 披露约 7,000 PR/周、占全公司约 30%</td></tr>
+          <tr><td>Anthropic 长跑 Agent</td><td>双 Agent 架构（初始化 + 编码）；<code>claude-progress.txt</code> 进度文件 + JSON 特性清单</td><td>解决跨上下文窗口的「失忆」与「声称已完成」</td></tr>
+        </table>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v">100 万行</div><div class="l">OpenAI 5 个月 · 0 行手写代码</div></div>
+        <div class="stat s-cyan"><div class="v">+13.7 分</div><div class="l">LangChain 只改 Harness</div></div>
+        <div class="stat s-orange"><div class="v">1,300+ /周</div><div class="l">Stripe Minions 早期合并 PR</div></div>
+      </div>
+      <div class="callout green"><b>四个共同点：</b>环境先于提示（把项目改造成 Agent 可读）、确定性优先于模型判断、状态外置保障长跑、人只掌舵目标与关键审批。</div>
+      <div class="callout warn"><b>成本边界提醒：</b>独立对照实验显示，对已很强的模型，加 Harness 可能带来约 10.5 倍 token、3 倍耗时、7 倍成本而成功率不变；但对成本优化型小模型，却能把 3/10 提升到 10/10 且单次成本更低。<b>是否值得取决于模型档位与任务性质，不是通用乘数。</b></div>
+    </section>
+
+    <!-- 第七章 -->
+    <section id="s7">
+      <h2><span class="num n1">07</span>落地路线图与投入判断</h2>
+      <div class="diagram">
+        <div class="diag-title">图 10｜分阶段演进（不要一上来就造平台）</div>
+        <div class="frow">
+          <div class="stage s0"><div class="st">Stage 0 · 定验收</div><div class="sd">选 1 个高频、有明确通过/失败标准的任务</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">Stage 1 · 真相源</div><div class="sd">AGENTS.md 最小版：命令口径 + 红线 + 文档索引</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">Stage 2 · 最小闭环</div><div class="sd">沙箱 + 快检脚本 + 测试/Lint 反馈</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">Stage 3 · 可观测</div><div class="sd">全量 Trace + 失败模式记录与成本统计</div></div>
+          <div class="fa">→</div>
+          <div class="stage"><div class="st">Stage 4 · 硬围栏</div><div class="sd">结构测试 / 权限策略 / 审批闸门</div></div>
+          <div class="fa">→</div>
+          <div class="stage s5"><div class="st">Stage 5 · 数据飞轮</div><div class="sd">Eval 集 + Trace 聚类 + 持续改 Harness</div></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>判断条件</th><th>建议</th></tr>
+          <tr><td>没有可自动判定的验收标准</td><td><b>先补验收标准</b>，别急着上 Agent；需求没说清，任何传感器都兜不住</td></tr>
+          <tr><td>单步、低风险任务</td><td>轻量即可：一条清晰 Prompt + 一个工具，上重 Harness 反而亏</td></tr>
+          <tr><td>多步 / 长周期 / 跨会话</td><td>至少做到 Stage 2，让 Agent 能自纠一次</td></tr>
+          <tr><td>失败代价高（生产写操作、合规、资损）</td><td>完整 Harness：硬边界 + 审批 + 审计 + 沙箱 + 回滚 + 全量 Trace</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 第八章 -->
+    <section id="s8">
+      <h2><span class="num n2">08</span>速记表 · 面试话术 · 延伸追问</h2>
+
+      <h3>8.1 速记表</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>考点</th><th>一句话</th></tr>
+          <tr><td>是什么</td><td>给 AI Agent 套「挽具」的工程范式，让它可控、可验、可追溯；<code>Agent = Model + Harness</code></td></tr>
+          <tr><td>为什么需要</td><td>模型是概率性的，需要工程手段把「能跑」变成「稳定交付」</td></tr>
+          <tr><td>五大组件</td><td><b>Tooling 给手、Constraints 给缰绳、Feedback 给眼睛、Verification 给验收员、Observability 给黑匣子</b></td></tr>
+          <tr><td>设计铁律</td><td>确定性程序优先于模型判断；<b>能用代码校验，就不靠提示词祈祷</b></td></tr>
+          <tr><td>一句话本质</td><td><b>模型给能力，Harness 给秩序</b></td></tr>
+          <tr><td>和 MQ 类比</td><td>Feedback 重试 ≈ 消费重试；超限转人工 ≈ 死信队列</td></tr>
+          <tr><td>安全铁律</td><td><b>AI 只做翻译不做决策，写操作必须走原有校验链</b></td></tr>
+          <tr><td>工作准则</td><td>每犯一次错就工程化一个方案，让它永不再犯（改环境，不是只改一次代码）</td></tr>
+          <tr><td>代价</td><td>前期投入大、过度约束扼杀灵活性、需持续维护、不是银弹</td></tr>
+          <tr><td>FAPM 落地</td><td><code>HandlerChain</code>=约束、<code>ConcurrentLimiter</code>=护栏、审计 / <code>local_message</code>=观测</td></tr>
+        </table>
+      </div>
+
+      <h3>8.2 面试话术（直接背）</h3>
+      <div class="callout">
+        <p>"Harness Engineering 不是框架，是一种工程范式。<b>模型像一匹有力的马，能跑但不确定；Harness 就是挽具，用工程化方式给它套上工具、约束、反馈、验证和观测，让它能稳定干活。</b></p>
+        <p>具体五件套：<b>Tooling 给它手</b>（可调用的工具）、<b>Constraints 给它缰绳</b>（限制能做什么）、<b>Feedback 给它眼睛</b>（把报错回传模型自我纠正）、<b>Verification 给它验收员</b>（独立判断是否真做对）、<b>Observability 给它黑匣子</b>（记录做了什么）。设计上优先用确定性程序做校验，能用代码拦住的就不交给模型判断。</p>
+        <p>它解决的是<b>模型输出概率性、不能直接用在生产里</b>的问题。Harness 用「重试 → 验证 → 死信 → 人工」的可靠性链路兜住它——思路和消息队列的可靠性保障完全一样。</p>
+        <p>我们 FAPM 里其实已经在用 Harness 思想：<code>HandlerChain</code> 是约束、<code>ConcurrentLimiter</code> 是限流护栏、审计日志和 <code>local_message</code> 是观测留痕。如果接 Spring AI 做自然语言转授权，<b>核心安全点是 AI 只做翻译不做决策，生成的写操作必须强制走原有校验链和限流</b>，绝不能绕过。"</p>
+      </div>
+
+      <h3>8.3 延伸追问（下一步可深挖）</h3>
+      <ol>
+        <li>AI Agent 的 Harness 具体实现（工具注册、约束拦截、反馈闭环的代码结构）；</li>
+        <li>Verification 层怎么设计（单元测试、schema 校验、LLM-as-Judge 的利弊）；</li>
+        <li>Constraints 的安全边界（提示注入防护、工具权限白名单、沙箱）；</li>
+        <li>Harness 与 MCP / Tool Calling 的关系（工具调用是 Harness 的一部分）；</li>
+        <li>Harness 的可观测性（trace、token 成本、失败率监控）；</li>
+        <li>不同模型强度下的 Harness 设计差异（弱模型多兜底，强模型可简化）。</li>
+      </ol>
+      <div class="callout"><b>与本工作区其他笔记的关系：</b>RAG 管「知道什么」，MCP 管「怎么连」，Skill 管「怎么做」，<b>Harness 管「怎么在真实世界里被约束着、可验证地一直做对」</b>——把前三者连同测试、权限、观测编排成一套可持续运行的控制系统。</div>
+    </section>
+
+    <footer>基于基准素材《什么是Harness Engineering.md》整合优化 · 配套 Markdown 版：Harness Engineering 学习笔记.md</footer>
+
+  </div>
+</body>
+</html>
